@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace('https:'+location.href.slice(5));</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AI 매장비서 클과장 — 무료 시범</title>
-<link rel="stylesheet" href="assets/style.css?v=20261211c">
+<link rel="stylesheet" href="assets/style.css?v=20261214b">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">클</span> <span class="brand-sub">AI 매장비서</span> <b>클과장</b> <span class="beta">무료 시범</span></div>
-  <div class="who" data-view="home"><span id="who"></span> <button id="logout" class="ghost">로그아웃</button></div>
-  <a href="../ai-assistant.html" style="color:#c9d4e6;font-size:13px;white-space:nowrap;text-decoration:none">← 다온시스템</a>
+  <div class="brand"><a class="home" href="../index.html" title="다온시스템 홈"><img src="../assets/d-mark.png" alt="다온시스템"><span class="home-name">다온시스템</span></a><span class="divider" aria-hidden="true"></span><span class="brand-sub">AI 매장비서</span> <b>클과장</b> <span class="beta">무료 시범</span></div>
+  <div class="top-right">
+    <div class="who" data-view="home"><span id="who"></span> <button id="logout" class="ghost">로그아웃</button></div>
+    <a class="about-link" href="../ai-assistant.html">서비스 소개</a>
+  </div>
 </header>
 
 <main>
@@ -192,5 +195,18 @@
 <div id="toast" class="toast" hidden></div>
 <footer class="site-foot">AI 매장비서 클과장 · 무료 시범 서비스 · 다온시스템 · 숫자는 코드가, 문장은 클과장이, 결정은 점주가.</footer>
 <script type="module" src="js/app.js?v=20261214a"></script>
+<script>
+// 소개 페이지의 '바로 가입하기'(ai/#signup)로 들어오면 가입 칸으로 옮겨 첫 칸에 커서를 둔다
+window.addEventListener('load', function () {
+  if (location.hash !== '#signup') return;
+  setTimeout(function () {
+    var f = document.getElementById('signup-form');
+    if (!f || f.closest('[hidden]')) return;
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var first = f.querySelector('input:not([type=radio])');
+    if (first) first.focus({ preventScroll: true });
+  }, 400);
+});
+</script>
 </body>
 </html>

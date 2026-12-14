@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace('https:'+location.href.slice(5));</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>브랜드앱 ROI 계산기 | 다온시스템</title>
@@ -40,7 +41,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .menu{display:flex;gap:22px;font-size:.9rem;font-weight:600;color:var(--sub)}
 .menu a:hover{color:var(--navy)}
 .cta-mini{background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;padding:8px 14px;border-radius:20px}
-@media(max-width:820px){.menu{display:none}}
+.menu a.on{color:var(--navy)}
+.burger{display:none;background:none;border:none;font-size:1.5rem;color:var(--navy);cursor:pointer}
+.m-menu{display:none;flex-direction:column;background:#fff;border-bottom:1px solid var(--line);padding:8px 20px 16px}
+.m-menu a{padding:10px 4px;font-weight:600;color:var(--txt);border-bottom:1px solid var(--bg)}
+@media(max-width:820px){.menu,.cta-mini{display:none}.burger{display:block}.m-menu.open{display:flex}}
 
 .tool-hero{position:relative;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#27498a 100%);color:#fff;padding:52px 0;overflow:hidden}
 .tool-hero::before{content:'';position:absolute;width:380px;height:380px;border-radius:50%;filter:blur(70px);background:radial-gradient(circle,rgba(255,107,0,.35),transparent 70%);top:-160px;right:-100px}
@@ -109,10 +114,19 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   <div class="wrap nav">
     <a class="brand" href="index.html"><img src="assets/d-mark.png" alt="다온시스템 로고" style="height:26px;width:auto">다온시스템</a>
     <nav class="menu">
-      <a href="index.html#about">회사소개</a><a href="index.html#lineup">솔루션</a><a href="index.html#brandapp">브랜드앱</a><a href="index.html#contact">문의</a>
+      <a href="index.html#about">회사소개</a><a href="index.html#lineup">솔루션</a><a href="index.html#brandapp">브랜드앱</a><a href="roi-calculator.html" class="on" aria-current="page">ROI 계산기</a><a href="ai-assistant.html">AI 매장비서</a><a href="index.html#contact">문의</a>
     </nav>
     <a class="cta-mini" href="tel:010-3350-2125">전화 상담</a>
+    <button class="burger" aria-label="메뉴 열기" onclick="document.querySelector('.m-menu').classList.toggle('open')">☰</button>
   </div>
+  <nav class="m-menu">
+    <a href="index.html#about">회사소개</a>
+    <a href="index.html#lineup">솔루션 라인업</a>
+    <a href="index.html#brandapp">브랜드앱 구축</a>
+    <a href="roi-calculator.html" aria-current="page">ROI 계산기</a>
+    <a href="ai-assistant.html">AI 매장비서 클과장</a>
+    <a href="index.html#contact">상담 문의</a>
+  </nav>
 </header>
 
 <div class="tool-hero">
