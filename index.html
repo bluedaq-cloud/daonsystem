@@ -82,6 +82,67 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .btn-w:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
 .hero-img{margin:0 auto;max-width:860px;padding:0 10px}
 .hero-img img{filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+/* ===== hero motion (2026-12) ===== */
+.hero-stage{position:relative;max-width:860px;margin:0 auto;padding:20px 10px 0}
+.hero-stage .hero-img{position:relative;z-index:2;padding:0;animation:heroFloat 6s ease-in-out infinite}
+.orbit{position:absolute;left:50%;top:52%;border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%)}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.16);animation:spin 60s linear infinite}
+.orbit i::after{content:'';position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--orange2);box-shadow:0 0 12px 3px rgba(255,138,61,.7)}
+.orbit.o1{width:560px;height:560px}
+.orbit.o2{width:780px;height:780px}.orbit.o2 i{animation-duration:90s;animation-direction:reverse;border-style:solid;border-color:rgba(255,255,255,.08)}
+.orbit.o2 i::after{background:#9EC2FF;box-shadow:0 0 12px 3px rgba(158,194,255,.6)}
+.orbit.o3{width:1000px;height:1000px}.orbit.o3 i{animation-duration:140s;border-color:rgba(255,255,255,.06)}.orbit.o3 i::after{display:none}
+.hero-glow{position:absolute;left:50%;top:55%;width:70%;height:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,170,255,.28),transparent 70%);filter:blur(30px);z-index:1;animation:glow 5s ease-in-out infinite;pointer-events:none}
+.chip{position:absolute;z-index:3;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.18);animation:chipFloat 5s ease-in-out infinite}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--orange2);position:relative}
+.chip .dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--orange2);animation:ping 1.8s ease-out infinite}
+.chip.c1{left:-4%;top:46%;animation-delay:-1s}
+.chip.c2{right:-4%;top:40%;animation-delay:-2.5s}
+.chip.c3{left:16%;bottom:2%;animation-delay:-3.5s}
+.chip.c4{right:14%;bottom:-2%;animation-delay:-.5s}
+.chip.c2 .dot,.chip.c4 .dot{background:#9EC2FF}.chip.c2 .dot::after,.chip.c4 .dot::after{border-color:#9EC2FF}
+.hero::before{animation:drift 14s ease-in-out infinite alternate}
+.hero::after{animation:drift 18s ease-in-out infinite alternate-reverse}
+.hero .quote,.hero h1,.hero p,.hero .btns{animation:heroUp .9s cubic-bezier(.22,1,.36,1) both}
+.hero h1{animation-delay:.12s}.hero p{animation-delay:.24s}.hero .btns{animation-delay:.36s}
+.hero-stage{animation:heroUp 1.1s .45s cubic-bezier(.22,1,.36,1) both}
+.btn-o{position:relative;overflow:hidden}
+.btn-o::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
+.btn svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover svg{transform:scale(1.18) rotate(-8deg)}
+.cta-mini{transition:transform .25s ease,box-shadow .25s ease;animation:ctaPulse 3s ease-in-out infinite}
+.cta-mini:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(255,107,0,.4)}
+/* clickable icons */
+.tool-ic{position:relative;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tool-ic::after{content:'';position:absolute;inset:0;border-radius:12px;border:2px solid var(--orange);opacity:0;animation:icRing 2.6s ease-out infinite}
+.tool-card:nth-child(2) .tool-ic::after{animation-delay:1.3s}
+.tool-ic svg{animation:icBob 3s ease-in-out infinite}
+.tool-card:nth-child(2) .tool-ic svg{animation:icTwinkle 2.4s ease-in-out infinite}
+.tool-card:hover .tool-ic{transform:scale(1.1) rotate(-6deg)}
+.tool-body em{display:inline-block;transition:transform .3s ease}
+.tool-card:hover .tool-body em{transform:translateX(6px)}
+.tile .ic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tile:hover .ic{transform:scale(1.12) rotate(-8deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes glow{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-60px,40px)}}
+@keyframes heroUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,0,.45)}50%{box-shadow:0 0 0 7px rgba(255,107,0,0)}}
+@keyframes icRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.45);opacity:0}}
+@keyframes icBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes icTwinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(8deg)}}
+@media(max-width:760px){
+  .orbit.o1{width:360px;height:360px}.orbit.o2{width:520px;height:520px}.orbit.o3{display:none}
+  .chip{font-size:.68rem;padding:6px 10px;gap:5px}
+  .hero-stage{padding-top:46px}.chip.c1{left:6px;top:4px}.chip.c2{right:6px;top:4px}.chip.c3,.chip.c4{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero *,.hero::before,.hero::after,.btn-o::after,.cta-mini,.tool-ic::after,.tool-ic svg,.orbit i,.chip .dot::after{animation:none!important}
+}
 
 /* stats strip */
 .stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.14);border-top:1px solid rgba(255,255,255,.14);margin-top:8px}
@@ -255,12 +316,20 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
       <a class="btn btn-o" href="#contact"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>솔루션 상담하기</a>
       <a class="btn btn-w" href="#lineup"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>솔루션 둘러보기</a>
     </div>
-    <div class="hero-img" style="padding-top:20px"><img src="assets/hero3.png" alt="다온시스템 스마트매장 통합솔루션 제품군"></div>
+    <div class="hero-stage">
+      <span class="orbit o1" aria-hidden="true"><i></i></span><span class="orbit o2" aria-hidden="true"><i></i></span><span class="orbit o3" aria-hidden="true"><i></i></span>
+      <span class="hero-glow" aria-hidden="true"></span>
+      <div class="hero-img"><img src="assets/hero3.png" alt="다온시스템 스마트매장 통합솔루션 제품군"></div>
+      <span class="chip c1" aria-hidden="true"><span class="dot"></span>주문 · 결제 연동</span>
+      <span class="chip c2" aria-hidden="true"><span class="dot"></span>AI 매출 리포트</span>
+      <span class="chip c3" aria-hidden="true"><span class="dot"></span>무인 운영</span>
+      <span class="chip c4" aria-hidden="true"><span class="dot"></span>브랜드앱 · CRM</span>
+    </div>
   </div>
   <div class="stats reveal-stagger">
-    <div class="stat r-item"><b><span>20</span>년+</b><p>POS·키오스크·결제 현장 경험</p></div>
-    <div class="stat r-item"><b><span>6</span>개</b><p>비버웍스 전국 직영 설치센터</p></div>
-    <div class="stat r-item"><b><span>365</span>일</b><p>고객센터 운영</p></div>
+    <div class="stat r-item"><b><span class="count" data-to="20">20</span>년+</b><p>POS·키오스크·결제 현장 경험</p></div>
+    <div class="stat r-item"><b><span class="count" data-to="6">6</span>개</b><p>비버웍스 전국 직영 설치센터</p></div>
+    <div class="stat r-item"><b><span class="count" data-to="365">365</span>일</b><p>고객센터 운영</p></div>
   </div>
 </div>
 
@@ -561,6 +630,17 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
     });
   }, {threshold:0, rootMargin:'0px 0px -60px 0px'});
   els.forEach(function(el){ io.observe(el); });
+})();
+(function(){
+  var nums=document.querySelectorAll('.count');
+  if(!nums.length||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting) return; io.unobserve(e.target);
+    var el=e.target,to=+el.getAttribute('data-to'),t0=null;
+    function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);}
+    el.textContent='0';requestAnimationFrame(step);
+  });},{threshold:.4});
+  nums.forEach(function(n){io.observe(n);});
 })();
 </script>
 <!-- 네이버 애널리틱스 -->
