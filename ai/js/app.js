@@ -4,14 +4,15 @@
 // 서버 보관(js/server.js)은 SERVER_URL이 있을 때만: 리포트를 만들 때 매출 통계와 예측 결과를 보낸다(엑셀 원본·매장명·연락처·아이디·비밀번호 제외).
 
 import './migrate.js?v=20261214a';
-import { loadFiles } from './adapters.js?v=20261211b';
+import { loadFiles } from './adapters.js?v=20261215a';
 import { analyze } from './analysis.js?v=20261211b';
-import { renderReport } from './report.js?v=20261211d';
+import { renderReport } from './report.js?v=20261215a';
 import { DEFAULT_VACATIONS } from './calendar.js?v=20261210d';
-import { demoTables, DEMO_STORES } from './demo.js?v=20261210d';
+import { demoTables, DEMO_STORES } from './demo.js?v=20261215a';
 import { buildHandoff, buildHandoffMonthly, makeDraft, actionOptions, CHANNELS } from './marketing.js?v=20261210d';
-import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261211a';
-import { mergeData, slimData, monthCoverage } from './store.js?v=20261210d';
+import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261215a';
+import { mergeData, slimData, monthCoverage, dataWarnings } from './store.js?v=20261215a';
+import { calcMargin, marginLine, marginSection, mountMargin } from './margin.js?v=20261215a';
 import { serverOn, registerStore, buildPayload, sendPayload, retryOutbox, lastSent, hasOutbox } from './server.js?v=20261211b';
 
 if (serverOn()) document.body.classList.add('srv');
@@ -20,7 +21,7 @@ if (serverOn()) document.body.classList.add('srv');
 // 시범사업기간에는 임시코드 'daon'을 가입 화면에 공개한다(2026-12-11 대표 결정). 바꾸면 서버 스택의 TrialCodeHash도 같이 바꾼다.
 const PW_HASH = 'f7319652b08efe63884dc50af70dbbb30da5fc6798ceeae2ff0c5dd63a1c982e';
 const K = { users: 'aisb.users', session: 'aisb.session', data: (id) => `aisb.data.${id}`,
-  handoff: (id) => `aisb.handoff.${id}`, post: (id) => `aisb.post.${id}` };
+  handoff: (id) => `aisb.handoff.${id}`, post: (id) => `aisb.post.${id}`, costs: (id) => `aisb.costs.${id}` };
 const loadJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -218,7 +219,7 @@ function renderServer() {
     ${last?.preview ? `<details><summary>보낸 내용 보기</summary><pre>${esc(last.preview)}</pre></details>` : ''}`;
 }
 
-const ML = (m) => `${m.slice(2, 4)}년 ${+m.slice(5)}월`;
+const ML = (m) => (m.includes('~') ? m.split('~').map(ML).join('~') : `${m.slice(2, 4)}년 ${+m.slice(5)}월`);
 const KSHORT = { daily: '일별', monthly: '월합계', products: '상품', hourly: '시간대', channels: '채널' };
 
 function renderFiles() {
@@ -231,7 +232,9 @@ function renderFiles() {
   }
   const cov = monthCoverage(session);
   const bad = checks.filter((c) => !c.ok);
+  const mixed = dataWarnings(session);
   box.innerHTML = `${ask}
+    ${mixed.map((w) => `<p class="warn mixed">⚠ ${esc(w)}</p>`).join('')}
     <div class="months">${cov.map((c) => `<div class="mon"><b>${ML(c.month)}</b>${c.days ? `<small>${c.days}일</small>` : ''}<span>${[c.kinds.has('monthly') && !c.kinds.has('daily') ? 'monthly' : 'daily', 'products', 'hourly', 'channels'].map((k) => `<i class="${c.kinds.has(k) ? 'on' : ''}">${KSHORT[k]}</i>`).join('')}</span></div>`).join('')}</div>
     <div class="filestat">
       ${tables.daily.length || !(tables.monthly || []).length ? `<div><b>${tables.daily.length}</b>일치 일별 매출</div>` : `<div><b>${tables.monthly.length}</b>개월 월 합계</div>`}
@@ -379,7 +382,13 @@ function openReport(tables, store, checks, fileInfo, settings, { demo = false } 
   const monthly = (tables.daily || []).length < 28 && canMonthly(tables);
   const res = monthly ? analyzeMonthly(tables, { ...settings, storeType: store?.storeType }) : analyze(tables, { ...settings, storeType: store?.storeType });
   if (res.error) { toast(res.error, true); return null; }
-  $('#report-slot').innerHTML = monthly ? renderMonthly(res, { store, checks, fileInfo, demo }) : renderReport(res, { store, checks, fileInfo, demo });
+  // 남는 돈 리포트(외식 매장): 분석 결과와 따로 계산한다 — 점주가 적은 비용이 서버로 가지 않게
+  const food = store?.storeType !== 'retail', costs = (!demo && loadJSON(K.costs(store.id))) || {};
+  const m = food ? calcMargin(tables, costs) : null;
+  const ctx = { store, checks, fileInfo, demo, marginLine: m ? marginLine(m) : '',
+    margin: m ? marginSection(tables, costs, { demo, warnings: dataWarnings({ tables, fileInfo }) }) : '' };
+  $('#report-slot').innerHTML = monthly ? renderMonthly(res, ctx) : renderReport(res, ctx);
+  if (m) mountMargin($('#report-slot'), { tables, costs, save: demo ? null : (c) => { try { localStorage.setItem(K.costs(store.id), JSON.stringify(c)); } catch { /* 저장 공간 부족: 이번 화면에서만 */ } } });
   $('#to-mkt').hidden = demo || !current();
   show('report');
   return res;

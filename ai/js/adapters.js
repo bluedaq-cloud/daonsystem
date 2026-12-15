@@ -161,6 +161,19 @@ function periodFromRange(s) {
   return a ? a.slice(0, 7) : null;
 }
 
+// 파일 안 '매장명' 칸의 매장 이름. 이름이 하나뿐일 때만 돌려준다(여러 개면 구역 이름으로 본다).
+function storeNameOf(rows) {
+  for (let i = 0; i < Math.min(rows.length, 8); i++) {
+    const c = rows[i].findIndex((v) => norm(v) === '매장명');
+    if (c < 0) continue;
+    const names = new Set();
+    for (const r of rows.slice(i + 1)) { const v = String(r[c] ?? '').trim(); if (v && !isTotalRow(r) && !/합계/.test(v)) names.add(v); }
+    const v = names.size === 1 ? [...names][0] : '';
+    return v && /[가-힣A-Za-z]/.test(v) ? v : null;
+  }
+  return null;
+}
+
 // 파일 하나의 종류를 알아낸다.
 export function detectKind(name, rows) {
   const n = norm(name);
@@ -344,7 +357,7 @@ function parseChannels(rows, file, out, checks) {
   for (const r of rows.slice(h + 1)) {
     if (isTotalRow(r)) continue;
     if (String(r[c.channel] ?? '').trim()) { channel = String(r[c.channel]).trim(); sub = String(r[c.sub] ?? '').trim(); }
-    period = period || periodFromRange(r[c.period ?? 0]);
+    period = period || rangePeriod(rangeFromCell(r[c.period ?? 0])) || periodFromRange(r[c.period ?? 0]);   // 여러 달 파일은 'YYYY-MM~YYYY-MM'
     const delivery = String(r[c.delivery] ?? '').trim();
     if (byDelivery) { channel = delivery; sub = ''; } else if (delivery !== '전체') continue; // 채널마다 전체·배달·포장·내점 줄이 붙는다 → 전체 줄만 쓴다
     sum += num(r[c.sales]);
@@ -357,7 +370,7 @@ function parseChannels(rows, file, out, checks) {
     const ok = Math.abs(sum - tot) <= 1;
     checks.push({ file, ok, msg: ok ? '채널별 실매출 합계 일치' : `채널 '전체' 줄 합 ${sum.toLocaleString()} ≠ 합계 줄 ${tot.toLocaleString()}` });
   }
-  return { period, periods: period ? [period] : [] };
+  return { period, periods: period ? [period] : [], ...(period?.includes('~') ? { note: '여러 달을 합친 파일 — 달별 비교 없이 기간 합계로 봅니다' } : {}) };
 }
 
 // 여러 파일을 읽어 표준 표로 만든다. files: [{ name, data:ArrayBuffer|string }]
@@ -393,7 +406,8 @@ export async function loadFiles(files, opts = {}) {
         for (let i = before; i < out._channels.length; i++) out._channels[i].period = r.period;
         info = r;
       } else { fileInfo.push({ name: f.name, kind, note: '어떤 자료인지 알아보지 못했습니다 (확인 필요)' }); continue; }
-      fileInfo.push({ name: f.name, kind, ...info });
+      const store = storeNameOf(rows);
+      fileInfo.push({ name: f.name, kind, ...info, ...(store ? { store } : {}) });
     } catch (e) {
       fileInfo.push({ name: f.name, kind, note: e.message });
     }

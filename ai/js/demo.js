@@ -98,10 +98,12 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
     hs.forEach((h, hour) => { if (h) hourly.push({ period: p, hour, qty: Math.round(total / per * h / H), amount: Math.round(total * h / H) }); });
     if (!retail) {
       const ord = (v) => Math.round(v / 9500);
-      const kiosk = Math.round(total * 0.72), qr = Math.round(total * 0.2), pos = total - kiosk - qr;
+      const kiosk = Math.round(total * 0.5), qr = Math.round(total * 0.14), deliv = Math.round(total * 0.22), take = Math.round(total * 0.08), pos = total - kiosk - qr - deliv - take;
       channels.push({ period: p, channel: '키오스크', sub: '', delivery: '전체', orders: ord(kiosk), sales: kiosk, discount: 0 });
       channels.push({ period: p, channel: '스마트주문', sub: 'QR주문(매장)', delivery: '전체', orders: ord(qr), sales: qr, discount: 0 });
       channels.push({ period: p, channel: '포스', sub: '', delivery: '전체', orders: ord(pos), sales: pos, discount: 0 });
+      channels.push({ period: p, channel: '배달', sub: '', delivery: '전체', orders: Math.round(deliv / 18000), sales: deliv, discount: 0 });
+      channels.push({ period: p, channel: '포장', sub: '', delivery: '전체', orders: ord(take), sales: take, discount: 0 });
     }
   });
   // 월별현황: 일별 자료 앞 9개월(가상 일별 매출을 만들어 합친 값) + 일별 자료로 꽉 찬 달

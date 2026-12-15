@@ -1,4 +1,4 @@
-import { expandPeriod } from './adapters.js?v=20261211b';
+import { expandPeriod } from './adapters.js?v=20261215a';
 // 달별로 쌓기 — 새 달을 올리면 더하고, 같은 달·같은 종류를 다시 올리면 바꾼다.
 // 저장 모양: { tables: { daily, products, hourly, channels }, checks, fileInfo }
 
@@ -48,6 +48,30 @@ export function mergeData(old, add) {
   return { tables, checks, fileInfo };
 }
 
+// 다른 매장 파일이 섞였는지 — 쌓아 둔 자료 전체로 그때그때 확인한다 (저장하지 않음)
+export function dataWarnings(d) {
+  const t = d?.tables, out = [];
+  if (!t) return out;
+  // ① 파일 안 매장명: 가장 많은 이름과 다른 파일. 상품 파일의 '매장명'은 구역 이름으로 쓰는 POS가 있어, 매장 이름과 같은 적이 있을 때만 비교한다.
+  const named = (d.fileInfo || []).filter((f) => f.store), isProd = (f) => /^(products|hourlyProducts)$/.test(f.kind);
+  const count = new Map();
+  for (const f of named.filter((f) => !isProd(f))) count.set(f.store, (count.get(f.store) || 0) + 1);
+  const main = [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (main) {
+    const prodToo = named.some((f) => isProd(f) && f.store === main);
+    for (const f of named) if (f.store !== main && (!isProd(f) || prodToo)) out.push(`${f.name}: 파일 안 매장명이 '${f.store}'입니다. 다른 파일은 '${main}'입니다. 다른 매장 파일인지 확인해 주세요.`);
+  }
+  // ② 주문채널·전달방식 합계와 일별 합계 (그 기간의 일별 자료가 거의 다 있을 때만)
+  const last = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+  for (const p of new Set((t.channels || []).map((c) => c.period).filter(Boolean))) {
+    const ms = expandPeriod(p), days = (t.daily || []).filter((x) => ms.includes(x.date.slice(0, 7)));
+    if (!ms.every((m) => days.filter((x) => x.date.startsWith(m)).length >= last(m) * 0.8)) continue;
+    const a = t.channels.filter((c) => c.period === p).reduce((s, c) => s + c.sales, 0), b = days.reduce((s, x) => s + x.sales, 0);
+    if (b > 0 && Math.abs(a / b - 1) > 0.01) out.push(`${p.replace(/-0?(\d+)/g, '년 $1월')} 주문채널(전달방식) 매출 합계 ${a.toLocaleString()}원이 일별 매출 합계 ${b.toLocaleString()}원과 다릅니다. 다른 매장이나 다른 달의 파일인지 확인해 주세요.`);
+  }
+  return out;
+}
+
 // 달마다 어떤 자료가 있는지 (화면 표시용)
 export function monthCoverage(d) {
   const t = d?.tables;
@@ -58,7 +82,7 @@ export function monthCoverage(d) {
   for (const x of t.monthly || []) add(x.month, 'monthly');
   for (const x of t.products) for (const m of expandPeriod(x.period)) add(m, 'products');
   for (const x of t.hourly) add(x.period, 'hourly');
-  for (const x of t.channels) add(x.period, 'channels');
+  for (const x of t.channels) for (const m of expandPeriod(x.period)) add(m, 'channels');
   return [...map.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, kinds]) => ({
     month, kinds, days: t.daily.filter((x) => x.date.startsWith(month)).length,
   }));
