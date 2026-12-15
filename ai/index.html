@@ -206,5 +206,14 @@ window.addEventListener('load', function () {
   }, 400);
 });
 </script>
+<!-- 네이버 애널리틱스: 방문 수만 잽니다. 예전 계정 가져오기 주소(#import=)로 들어온 경우는 보내지 않습니다 -->
+<script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
+<script type="text/javascript">
+if(!wcs_add) var wcs_add = {};
+wcs_add["wa"] = "8debaecc127190";
+if(window.wcs && location.hash.indexOf('import=') < 0) {
+  wcs_do();
+}
+</script>
 </body>
 </html>
