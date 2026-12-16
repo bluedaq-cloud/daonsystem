@@ -225,6 +225,21 @@ section.tools{padding:30px 0 34px;background:#fff;border-bottom:1px solid var(--
 .sol .img{background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center}
 .sol .img img{max-height:260px;width:auto}
 
+/* 설치 사례 */
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:820px){.cases{grid-template-columns:repeat(4,1fr);gap:16px}}
+.case{margin:0;background:var(--bg);border-radius:16px;overflow:hidden}
+.case .ph{overflow:hidden;aspect-ratio:4/3}
+.case img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.case:hover img{transform:scale(1.05)}
+.case figcaption{padding:12px 14px 14px}
+.case em{display:block;font-style:normal;color:var(--orange);font-size:.75rem;font-weight:800;margin-bottom:2px}
+.case b{display:block;color:var(--navy);font-size:.93rem;line-height:1.4}
+.case span{display:block;color:var(--sub);font-size:.8rem;margin-top:2px}
+.cases-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px}
+.cases-foot p{color:var(--sub);font-size:.8rem;max-width:640px}
+@media(prefers-reduced-motion:reduce){.case img{transition:none}.case:hover img{transform:none}}
+
 /* brand app */
 .bapp{background:linear-gradient(165deg,var(--navy),var(--navy2));color:#fff}
 .bapp h2{color:#fff}
@@ -292,7 +307,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   <div class="wrap nav">
     <a class="brand" href="#top"><img src="assets/d-mark.png" alt="다온시스템 로고" style="height:26px;width:auto">다온시스템</a>
     <nav class="menu">
-      <a href="#about">회사소개</a><a href="#lineup">솔루션</a><a href="#brandapp">브랜드앱</a><a href="roi-calculator.html">ROI 계산기</a><a href="ai-assistant.html">AI 매장비서</a><a href="#contact">문의</a>
+      <a href="#about">회사소개</a><a href="#lineup">솔루션</a><a href="#cases">설치사례</a><a href="#brandapp">브랜드앱</a><a href="roi-calculator.html">ROI 계산기</a><a href="ai-assistant.html">AI 매장비서</a><a href="#contact">문의</a>
     </nav>
     <a class="cta-mini" href="tel:010-3350-2125">전화 상담</a>
     <button class="burger" onclick="document.querySelector('.m-menu').classList.toggle('open')">☰</button>
@@ -300,6 +315,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   <nav class="m-menu">
     <a href="#about" onclick="closeMenu()">회사소개</a>
     <a href="#lineup" onclick="closeMenu()">솔루션 라인업</a>
+    <a href="#cases" onclick="closeMenu()">설치 사례</a>
     <a href="#brandapp" onclick="closeMenu()">브랜드앱 구축</a>
     <a href="roi-calculator.html">ROI 계산기</a>
     <a href="ai-assistant.html">AI 매장비서 클과장</a>
@@ -491,9 +507,31 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   </div>
 </section>
 
+<section id="cases">
+  <div class="wrap">
+    <div class="eyebrow reveal">04 CASES</div>
+    <h2 class="reveal">비버웍스 설치 사례</h2>
+    <p class="lead reveal">다온시스템이 공식 파트너로 공급하는 비버웍스 제품이 실제로 쓰이는 현장입니다.</p>
+    <div class="cases reveal-stagger">
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/hospital.jpg" alt="병원 푸드코트 입구에 설치된 비버 키오스크 2대" width="640" height="480" loading="lazy"></div><figcaption><em>병원</em><b>삼성서울병원 푸드코트</b><span>키오스크</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/para.jpg" alt="선수촌 식당 앞에 설치된 비버 배리어프리 키오스크" width="640" height="480" loading="lazy"></div><figcaption><em>공공기관</em><b>대한장애인체육회 이천선수촌</b><span>배리어프리 키오스크</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/univ.jpg" alt="대학 푸드코트에 설치된 비버 키오스크" width="640" height="480" loading="lazy"></div><figcaption><em>대학</em><b>성균관대 경영관 푸드코트</b><span>키오스크</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/cafe.jpg" alt="카페에 나란히 설치된 비버 키오스크 3대" width="640" height="480" loading="lazy"></div><figcaption><em>카페</em><b>폴 바셋 인스파이어점</b><span>키오스크</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/torder.jpg" alt="식탁 위에 놓인 비버 테이블오더 화면" width="640" height="480" loading="lazy"></div><figcaption><em>외식 프랜차이즈</em><b>롤링파스타 천안신불당점</b><span>테이블오더</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/bbq.jpg" alt="고깃집 식탁마다 설치된 비버 테이블오더" width="640" height="480" loading="lazy"></div><figcaption><em>외식 프랜차이즈</em><b>새마을식당 영등포역점</b><span>테이블오더 · POS</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/airport.jpg" alt="바 좌석마다 설치된 비버 테이블오더" width="640" height="480" loading="lazy"></div><figcaption><em>공항</em><b>라면바 김해공항</b><span>테이블오더</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/golf.jpg" alt="창가에 나란히 설치된 비버 키오스크 6대" width="640" height="480" loading="lazy"></div><figcaption><em>레저</em><b>올데이골프</b><span>키오스크</span></figcaption></figure>
+    </div>
+    <div class="cases-foot reveal">
+      <p>비버웍스가 설치한 매장의 사례이며, 사진 출처는 비버웍스입니다. 상호와 상표는 각 회사의 것입니다.</p>
+      <a class="btn btn-o" href="#contact">우리 매장 구성 상담하기</a>
+    </div>
+  </div>
+</section>
+
 <section class="bapp" id="brandapp">
   <div class="wrap">
-    <div class="eyebrow reveal">04 BRAND APP</div>
+    <div class="eyebrow reveal">05 BRAND APP</div>
     <h2 class="reveal">브랜드앱 구축 컨설팅<br>우리 브랜드만의 주문·멤버십 앱</h2>
     <p class="lead reveal">배달앱·포털에 의존하지 않는 자체 주문 채널을 확보하고, 고객 데이터를 우리 브랜드의 자산으로 축적해 재방문과 단골 매출을 만듭니다.</p>
     <div class="ninety reveal">90% Ready-made 솔루션 + 10% Customization — 빠르고 합리적인 구축</div>
@@ -534,7 +572,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
 
 <section id="process">
   <div class="wrap">
-    <div class="eyebrow reveal">05 PROCESS</div>
+    <div class="eyebrow reveal">06 PROCESS</div>
     <h2 class="reveal">시스템 도입 모델 및 진행 프로세스</h2>
     <p class="lead reveal">매장 상황에 맞는 도입 방식을 선택할 수 있습니다.</p>
     <div class="models reveal-stagger">
@@ -554,7 +592,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
 
 <section id="why">
   <div class="wrap">
-    <div class="eyebrow reveal">06 WHY DAON</div>
+    <div class="eyebrow reveal">07 WHY DAON</div>
     <h2 class="reveal">왜 다온시스템인가?</h2>
     <div class="grid2 reveal-stagger" style="margin-top:24px">
       <div class="card r-item"><div class="num">01</div><h3>20년+ 현장 경험</h3><p>비버웍스·오더퀸 영업본부장 출신 대표가 POS · 키오스크 · 결제 · 매장자동화 분야의 풍부한 현장 경험을 바탕으로 고객에게 최적의 솔루션을 직접 제안하고 관리합니다.</p></div>
