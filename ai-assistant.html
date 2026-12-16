@@ -350,15 +350,16 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
 
 <footer>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415<br>© 2026 DAON SYSTEM. All rights reserved. · AI 매장비서 클과장 · www.daonsysteminc.com</footer>
 <!-- 네이버 애널리틱스 -->
+<script src="assets/notrack.js"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">
 if(!wcs_add) var wcs_add = {};
 wcs_add["wa"] = "8debaecc127190";
-if(window.wcs) {
+if(!window.daonNoTrack && window.wcs) {
   wcs_do();
 }
 </script>
 <!-- 하루 접속 수 (다온시스템 서버) -->
-<script src="assets/hit.js" data-page="intro"></script>
+<script src="assets/hit.js?v=20261216" data-page="intro"></script>
 </body>
 </html>

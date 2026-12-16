@@ -3,6 +3,7 @@
 // 주소·검색어·쿠키·입력값은 보내지 않는다.
 (function () {
   if (!/(^|\.)daonsysteminc\.com$/.test(location.hostname)) return;
+  if (window.daonNoTrack) return; // 우리 쪽 테스트 접속 제외 (notrack.js)
   var me = document.currentScript, p = me && me.getAttribute('data-page');
   if (!p) return;
   var b = { p: p };

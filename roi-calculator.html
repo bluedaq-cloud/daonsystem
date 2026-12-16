@@ -288,15 +288,16 @@ Object.values(els).forEach(el => el.addEventListener('input', calc));
 calc();
 </script>
 <!-- 네이버 애널리틱스 -->
+<script src="assets/notrack.js"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">
 if(!wcs_add) var wcs_add = {};
 wcs_add["wa"] = "8debaecc127190";
-if(window.wcs) {
+if(!window.daonNoTrack && window.wcs) {
   wcs_do();
 }
 </script>
 <!-- 하루 접속 수 (다온시스템 서버) -->
-<script src="assets/hit.js" data-page="roi"></script>
+<script src="assets/hit.js?v=20261216" data-page="roi"></script>
 </body>
 </html>
