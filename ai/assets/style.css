@@ -351,3 +351,28 @@ p.mixed { background: #fdecec; border-radius: 10px; padding: 10px 14px; font-siz
   .mg-box input { font-size: 16px; padding-left: 8px; padding-right: 50px; }
 }
 @media print { .mg-in { display: none; } }
+
+/* 누르는 아이콘·버튼의 움직임 — 홈페이지 메인(.tool-ic, .btn-o)과 같은 느낌 */
+button:not(:disabled) { transition: translate .2s ease, box-shadow .2s ease; }
+button:not(:disabled):not(.ghost):hover { translate: 0 -2px; box-shadow: 0 8px 18px rgba(20, 43, 82, .22); }
+.flow-card { cursor: pointer; transition: border-color .25s ease, box-shadow .25s ease, translate .25s ease; }
+.flow-card:hover { border-color: #f4b98a; box-shadow: 0 10px 24px rgba(20, 43, 82, .1); translate: 0 -2px; }
+.flow-icon { transition: scale .35s cubic-bezier(.34,1.56,.64,1), rotate .35s cubic-bezier(.34,1.56,.64,1); animation: icBob 3s ease-in-out infinite; }
+.flow-icon::after { content: ''; position: absolute; inset: 0; border-radius: 16px; border: 2px solid var(--ring, var(--navy)); opacity: 0; pointer-events: none; animation: icRing 2.6s ease-out infinite; }
+.flow-icon.s2 { --ring: var(--accent); } .flow-icon.s3 { --ring: var(--ok); }
+.flow-icon.s2, .flow-icon.s2::after { animation-delay: .85s; }
+.flow-icon.s3, .flow-icon.s3::after { animation-delay: 1.7s; }
+.flow-card:hover .flow-icon { scale: 1.1; rotate: -6deg; }
+label.choice .opt i { transition: scale .35s cubic-bezier(.34,1.56,.64,1), rotate .35s cubic-bezier(.34,1.56,.64,1); }
+label.choice:hover .opt i { scale: 1.12; rotate: -8deg; }
+label.choice input:checked + .opt i { animation: icPop .45s cubic-bezier(.34,1.56,.64,1); }
+#request:not(:disabled), #open-margin { position: relative; overflow: hidden; }
+#request:not(:disabled)::after, #open-margin::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); animation: shine 4.5s ease-in-out infinite; }
+@keyframes icBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes icRing { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes icPop { 0% { scale: .8; } 100% { scale: 1; } }
+@keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) {
+  .flow-icon, .flow-icon::after, label.choice .opt i, #request::after, #open-margin::after { animation: none !important; }
+  button, .flow-card, .flow-icon, label.choice .opt i { transition: none !important; }
+}

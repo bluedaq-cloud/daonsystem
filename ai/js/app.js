@@ -453,6 +453,10 @@ $('#mg-print').addEventListener('click', () => window.print());
 
 const demoType = () => document.querySelector('input[name=demo-type]:checked')?.value === 'retail' ? 'retail' : 'food';
 $('#demo').addEventListener('click', () => { const t = demoType(); openReport(demoTables(t), DEMO_STORES[t], [], [], {}, { demo: true }); });
+// 첫 화면의 ①②③ 카드는 어디를 눌러도 미리 보기가 열린다 (홈페이지 메인의 카드처럼). 글자를 끌어 고르는 중이면 열지 않는다.
+for (const c of document.querySelectorAll('.flow-card')) c.addEventListener('click', (e) => {
+  if (!e.target.closest('button') && !String(getSelection())) c.querySelector('button').click();
+});
 $('#to-mkt').addEventListener('click', () => { openHome(); $('#svc2').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 for (const id of ['#back', '#back2']) $(id)?.addEventListener('click', () => (current() ? openHome() : show('login')));
 $('#print').addEventListener('click', () => window.print());
