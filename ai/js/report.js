@@ -499,7 +499,7 @@ export function renderReport(r, ctx) {
     </div>
     ${ctx.marginLine ? `<div class="o-card">
       <h3>남는 돈 한 줄</h3>
-      <p><span class="mg-line">${ctx.marginLine}</span> <a href="#s-margin">비용 적고 다시 계산 →</a></p>
+      <p>${ctx.marginLine} <a href="#" data-go="margin">서비스 3에서 자세히 보기 →</a></p>
     </div>` : ''}
   </section>`;
 
@@ -514,7 +514,7 @@ export function renderReport(r, ctx) {
     <div class="rp-meta">${gen} 작성 · ${esc(store.id || '')} · ${retail ? '소매 매장' : '외식 매장'}${store.industry ? `(${esc(store.industry)})` : ''} · ${fileInfo.length ? `파일 ${fileInfo.length}개` : '가상 자료'}${checks.length ? ` · 검산 ${checks.filter((c) => c.ok).length}/${checks.length} 일치` : ''}</div>
   </header>
 
-  <nav class="rp-toc">${[['s-owner', '점주 한 장'], ['s0', '핵심 요약'], ['s1', '1부 지난 매출'], ...(ctx.margin ? [['s-margin', '남는 돈']] : []), ...(retail && RT ? [['s-restock', '보충 기준']] : []), ['s2', '2부 예측'], ['s-d4', '4주 날짜별'], ['s3', '실행 제안'], ['s4', '한계'], ['s5', '확인하지 못한 것'], ['s6', '부록']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+  <nav class="rp-toc">${[['s-owner', '점주 한 장'], ['s0', '핵심 요약'], ['s1', '1부 지난 매출'], ...(retail && RT ? [['s-restock', '보충 기준']] : []), ['s2', '2부 예측'], ['s-d4', '4주 날짜별'], ['s3', '실행 제안'], ['s4', '한계'], ['s5', '확인하지 못한 것'], ['s6', '부록']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
   ${ownerHtml}
 
   <section id="s0" class="rp-summary">
@@ -546,8 +546,6 @@ export function renderReport(r, ctx) {
     ${retailHtml}
     ${chanHtml}
   </section>
-
-  ${ctx.margin || ''}
 
   <section id="s2">
     <h2>2부. 예측</h2>

@@ -327,7 +327,8 @@ label.choice input:focus-visible + .opt { outline-color: var(--accent); }
 }
 
 /* 남는 돈 리포트 */
-.report h2 small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.flow-icon.s3 { background: #e7f5ee; }
+.flow-icon.s3 i { background: var(--ok); }
 #s-margin > .mg-line { font-size: 17px; line-height: 1.6; background: var(--soft); border-radius: 12px; padding: 14px 16px; margin: 0 0 8px; }
 .mg-in { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 10px; margin: 14px 0; }
 .mg-in > .note { margin: 4px 0 6px; }

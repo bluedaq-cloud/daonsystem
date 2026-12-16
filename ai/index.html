@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AI 매장비서 클과장 — 무료 시범</title>
-<link rel="stylesheet" href="assets/style.css?v=20261215a">
+<link rel="stylesheet" href="assets/style.css?v=20261216a">
 </head>
 <body>
 <header class="top">
@@ -58,13 +58,21 @@
           </div>
           <button id="demo-mkt" class="secondary">가상 매장으로 마케팅·홍보 미리 보기</button>
         </div>
+        <div class="flow-card">
+          <span class="flow-icon s3" aria-hidden="true">💰<i>3</i></span>
+          <div class="flow-text">
+            <b>③ AI 남는 돈 리포트</b> <small>외식 매장</small>
+            <p>매장·포장·배달로 나눠 앱·카드 비용과 재료비를 빼고, 1만 원어치를 팔면 얼마가 남는지 보여 드립니다.</p>
+          </div>
+          <button id="demo-margin" class="secondary">가상 매장으로 남는 돈 미리 보기</button>
+        </div>
       </div>
       <p class="safe srv-off">🔒 올린 자료와 가입 정보는 <b>이 브라우저 안에만</b> 저장·처리됩니다. 다온시스템을 포함해 어디에도 보내지 않습니다.</p>
       <p class="safe srv-on">🔒 엑셀 원본·매장명·연락처·비밀번호는 <b>이 브라우저 밖으로 나가지 않습니다</b>. 리포트를 만들 때 <b>매출 통계와 예측 결과만</b> 다온시스템 서버(AWS 시드니(호주))에 보관해 서비스 개선에 씁니다.</p>
       <details class="guide trial"><summary>무료 시범 안내 — 기간·범위·자료 처리</summary>
         <ul class="small">
           <li><b>대상</b>: 다온시스템 고객 매장을 대상으로 한 제한된 무료 체험입니다.</li>
-          <li><b>범위</b>: ① AI 매출예측 리포트와 ② AI 마케팅·홍보 모두 무료입니다.</li>
+          <li><b>범위</b>: ① AI 매출예측 리포트, ② AI 마케팅·홍보, ③ AI 남는 돈 리포트 모두 무료입니다.</li>
           <li><b>기간</b>: 시범 기간 동안 무료이며, 다온시스템 고객사는 계속 무상 지원합니다.</li>
           <li class="srv-off"><b>자료 처리</b>: 시범 기간 동안 자료는 이 브라우저에만 있고, '저장된 자료 지우기'로 언제든 지울 수 있습니다. 브라우저 기록을 지우면 함께 지워집니다.</li>
           <li class="srv-on"><b>자료 처리</b>: 엑셀은 이 브라우저 안에서 읽습니다. 리포트를 만들 때 매출 통계(일별·월별·시간대·상품별 매출)와 예측 결과를 다온시스템 서버(AWS 시드니(호주))에 보관하고, 서비스 개선에만 씁니다. 다른 곳에 제공하지 않으며, 시범이 끝나고 1년 뒤 또는 요청하시면 지웁니다. 엑셀 원본·매장명·연락처·아이디·비밀번호는 보내지 않습니다.</li>
@@ -113,7 +121,7 @@
           <details class="small"><summary>보내는 것 · 보내지 않는 것</summary>
             <ul>
               <li><b>보냄</b>: 매장 구분·세부 업종·시·도, 일별·월별·시간대·상품별·주문채널별 매출 표, 예측 결과(3개월 시나리오·4주 날짜별 예측·회귀식·검증 오차), 서버가 정한 매장 번호</li>
-              <li><b>보내지 않음</b>: 엑셀 원본과 파일 이름, 법인명·사업자번호, 매장명(POS의 매장 이름은 '구역1'처럼 바꿈), 연락처, 아이디·비밀번호, 홍보글</li>
+              <li><b>보내지 않음</b>: 엑셀 원본과 파일 이름, 법인명·사업자번호, 매장명(POS의 매장 이름은 '구역1'처럼 바꿈), 연락처, 아이디·비밀번호, 홍보글, 남는 돈 리포트에 적은 비용</li>
             </ul>
           </details>
         </div>
@@ -183,6 +191,9 @@
 
     <div class="svc-head"><span class="svc-no">서비스 2</span><h2>AI 마케팅·홍보</h2><span id="svc2-state" class="tag"></span></div>
     <div id="svc2" class="card svc2"></div>
+
+    <div class="svc-head"><span class="svc-no">서비스 3</span><h2>AI 남는 돈 리포트</h2><span id="svc3-state" class="tag"></span></div>
+    <div id="svc3" class="card svc2"></div>
   </section>
 
   <!-- 서비스 2 미리 보기 (가상 매장) -->
@@ -191,6 +202,13 @@
     <div class="svc-head"><span class="svc-no">서비스 2</span><h2>AI 마케팅·홍보</h2><span class="tag ok">미리 보기</span></div>
     <div id="mkt-demo-slot" class="card svc2"></div>
     <div class="rp-bar rp-bottom"><button id="mkt-back2" class="ghost">← 돌아가기</button></div>
+  </section>
+
+  <!-- 서비스 3: 남는 돈 리포트 (내 매장·가상 매장 같은 화면) -->
+  <section data-view="margin" class="view" hidden>
+    <div class="rp-bar"><button id="mg-back" class="ghost">← 돌아가기</button><span id="margin-demo" class="demo-label" hidden>가상 매장 미리 보기</span><button id="mg-print" class="secondary">인쇄 · PDF 저장</button></div>
+    <div id="margin-slot"></div>
+    <div class="rp-bar rp-bottom"><button id="mg-back2" class="ghost">← 돌아가기</button></div>
   </section>
 
   <!-- 리포트 -->
@@ -203,7 +221,7 @@
 
 <div id="toast" class="toast" hidden></div>
 <footer class="site-foot">AI 매장비서 클과장 · 무료 시범 서비스 · 다온시스템 · 숫자는 코드가, 문장은 클과장이, 결정은 점주가.</footer>
-<script type="module" src="js/app.js?v=20261215a"></script>
+<script type="module" src="js/app.js?v=20261216a"></script>
 <script>
 // 소개 페이지의 '바로 가입하기'(ai/#signup)로 들어오면 가입 칸으로 옮겨 첫 칸에 커서를 둔다
 window.addEventListener('load', function () {

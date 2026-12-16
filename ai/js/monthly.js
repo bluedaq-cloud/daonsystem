@@ -6,7 +6,7 @@
 
 import { makeCalendar, daysInMonth, nextMonth } from './calendar.js?v=20261210d';
 import { ols } from './stats.js?v=20261210d';
-import { esc, 억, 만, 백만, 원, P, P0, mlabel, josa, table, bars } from './report.js?v=20261215a';
+import { esc, 억, 만, 백만, 원, P, P0, mlabel, josa, table, bars } from './report.js?v=20261216a';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -318,7 +318,7 @@ export function renderMonthly(r, ctx) {
     <div class="rp-meta">${gen} 작성 · ${esc(store.id || '')} · ${retail ? '소매 매장' : '외식 매장'}${store.industry ? `(${esc(store.industry)})` : ''} · 파일 ${fileInfo.length}개</div>
   </header>
   <div class="stale demo">일별 매출 파일 없이 <b>월 합계와 상품별 매출</b>로 만든 월 단위 리포트입니다. 일자별 매출 파일을 함께 올리면 요일·휴일 효과와 날짜별 예측이 더해집니다.</div>
-  <nav class="rp-toc">${[['s-owner', '점주 한 장'], ['m1', '월 흐름'], ...(PR ? [['m-prod', '상품'], ['m-restock', retail ? '보충 기준' : '준비 기준']] : []), ...(ctx.margin ? [['s-margin', '남는 돈']] : []), ['m2', '예측'], ['m3', '실행 제안'], ['m4', '확인하지 못한 것']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+  <nav class="rp-toc">${[['s-owner', '점주 한 장'], ['m1', '월 흐름'], ...(PR ? [['m-prod', '상품'], ['m-restock', retail ? '보충 기준' : '준비 기준']] : []), ['m2', '예측'], ['m3', '실행 제안'], ['m4', '확인하지 못한 것']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
   ${ownerHtml}
 
   <section id="m1">
@@ -329,7 +329,6 @@ export function renderMonthly(r, ctx) {
     ${discRows.length ? `<h3>할인과 매출</h3><p>할인이 할인 전 매출의 1% 이상인 달입니다. 같은 달에 함께 일어난 변화일 뿐, 할인 때문이라고 단정할 수는 없습니다.</p>${table(['월', '할인(만 원)', '할인율', '실매출 전월 대비', '거래건수 전월 대비'], discRows)}` : ''}
   </section>
   ${PR ? `<section id="m-prod">${prodHtml}${restockHtml}</section>` : ''}
-  ${ctx.margin || ''}
 
   <section id="m2">
     <h2>2부. 다음 3개월 예측</h2>

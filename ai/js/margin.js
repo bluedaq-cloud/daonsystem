@@ -1,9 +1,9 @@
-// 남는 돈 리포트 — 파는 방식(매장·포장·배달)별로 앱·카드 비용, 재료비, 포장용기를 뺀 금액.
+// 서비스 3 · AI 남는 돈 리포트 — 파는 방식(매장·포장·배달)별로 앱·카드 비용, 재료비, 포장용기를 뺀 금액.
 // 재료비까지만 뺀다(월세·인건비 제외). 점주가 비워 둔 비용은 아래 def 값으로 예시하고 '추정'이라고 표시한다.
 // 분석 결과(res)와 따로 계산하므로 비용은 서버로 가지 않는다. 저장은 app.js가 이 브라우저에만 한다.
 
-import { esc, 원, mlabel, table } from './report.js?v=20261215a';
-import { expandPeriod } from './adapters.js?v=20261215a';
+import { esc, 원, mlabel, table } from './report.js?v=20261216a';
+import { expandPeriod } from './adapters.js?v=20261216a';
 
 const VAT = 0.1;                         // 중개수수료·결제수수료·배달비에 더하는 부가세
 const LOW = { fee: 6.8, rider: 1900 };   // '낮은 경우' 예시
@@ -130,13 +130,20 @@ export function marginOut(m) {
     ${how}`;
 }
 
-// 리포트에 끼우는 절. 채널 자료가 없으면 빈 글자를 돌려준다.
-export function marginSection(tables, costs = {}, { demo = false, warnings = [] } = {}) {
+// 서비스 3 화면 전체. 채널 자료가 없으면 빈 글자를 돌려준다.
+export function renderMargin(tables, costs = {}, { store = {}, demo = false, warnings = [], generatedAt = new Date() } = {}) {
   const m = calcMargin(tables, costs);
   if (!m) return '';
   const used = keysIn(m);
-  return `<section id="s-margin">
-    <h2>남는 돈 리포트 <small>${mlabel(m.period)}</small></h2>
+  const gen = `${generatedAt.getFullYear()}-${String(generatedAt.getMonth() + 1).padStart(2, '0')}-${String(generatedAt.getDate()).padStart(2, '0')}`;
+  return `<article class="report">
+  <header class="rp-head">
+    <div class="rp-kicker">클과장 남는 돈 리포트</div>
+    <h1>${esc(store.name || '내 매장')} ${mlabel(m.period)} 남는 돈</h1>
+    <div class="rp-period">자료 <b>${m.period.replace(/-/g, '.')}</b> 주문채널·전달방식별 매출 · 재료비까지 뺀 금액</div>
+    <div class="rp-meta">${gen} 작성 · ${esc(store.id || '')} · 외식 매장${store.industry ? `(${esc(store.industry)})` : ''}${demo ? ' · 가상 자료' : ''}</div>
+  </header>
+  <section id="s-margin">
     <p class="mg-line">${marginLine(m)}</p>
     <p class="note">매출에서 앱·카드 비용, 재료비, 포장용기를 뺀 금액입니다. <b>월세·인건비·공과금은 빼지 않았으니</b> 최종 이익이 아닙니다.</p>
     ${warnings.map((w) => `<p class="warn">⚠ ${esc(w)}</p>`).join('')}
@@ -148,7 +155,9 @@ export function marginSection(tables, costs = {}, { demo = false, warnings = [] 
         <small class="mg-err" hidden></small></label>`).join('')}</div>
     </div>
     <div class="mg-out">${marginOut(m)}</div>
-  </section>`;
+  </section>
+  <footer class="rp-foot">매출은 올린 자료에서, 비용은 점주님이 적은 값과 예시 값으로 코드가 계산했습니다(계산은 이 브라우저 안에서 했습니다). 세무·회계 자료로 쓰지 마시고 참고만 하세요.</footer>
+</article>`;
 }
 
 // 칸을 고치면 표와 한 줄 결론을 바로 다시 그린다
@@ -162,7 +171,7 @@ export function mountMargin(root, { tables, costs = {}, save }) {
     if (r.value == null) delete cur[key]; else cur[key] = r.value;
     const m = calcMargin(tables, cur);
     sec.querySelector('.mg-out').innerHTML = marginOut(m);
-    for (const el of root.querySelectorAll('.mg-line')) el.innerHTML = marginLine(m);
+    sec.querySelector('.mg-line').innerHTML = marginLine(m);
     save?.({ ...cur });
   });
 }

@@ -1,18 +1,19 @@
 // 화면 흐름 — 로그인/가입 → [서비스 1] 자료 올리기 → 설정 → 리포트 요청
 //                         → [서비스 2] 리포트가 넘긴 홍보 기회 → 게시글 초안 (리포트를 받아야 열림)
+//                         → [서비스 3] 남는 돈 리포트: 매장·포장·배달별 (주문채널·전달방식 자료가 있으면 열림)
 // 가입 정보·올린 자료는 이 브라우저(localStorage)에 저장한다.
 // 서버 보관(js/server.js)은 SERVER_URL이 있을 때만: 리포트를 만들 때 매출 통계와 예측 결과를 보낸다(엑셀 원본·매장명·연락처·아이디·비밀번호 제외).
 
 import './migrate.js?v=20261214a';
-import { loadFiles } from './adapters.js?v=20261215a';
+import { loadFiles } from './adapters.js?v=20261216a';
 import { analyze } from './analysis.js?v=20261211b';
-import { renderReport } from './report.js?v=20261215a';
+import { renderReport } from './report.js?v=20261216a';
 import { DEFAULT_VACATIONS } from './calendar.js?v=20261210d';
-import { demoTables, DEMO_STORES } from './demo.js?v=20261215a';
+import { demoTables, DEMO_STORES } from './demo.js?v=20261216a';
 import { buildHandoff, buildHandoffMonthly, makeDraft, actionOptions, CHANNELS } from './marketing.js?v=20261210d';
-import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261215a';
-import { mergeData, slimData, monthCoverage, dataWarnings } from './store.js?v=20261215a';
-import { calcMargin, marginLine, marginSection, mountMargin } from './margin.js?v=20261215a';
+import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261216a';
+import { mergeData, slimData, monthCoverage, dataWarnings } from './store.js?v=20261216a';
+import { calcMargin, marginLine, renderMargin, mountMargin } from './margin.js?v=20261216a';
 import { serverOn, registerStore, buildPayload, sendPayload, retryOutbox, lastSent, hasOutbox } from './server.js?v=20261211b';
 
 if (serverOn()) document.body.classList.add('srv');
@@ -189,6 +190,7 @@ function openHome() {
   renderFiles();
   renderSettings(u);
   renderSvc2();
+  renderSvc3();
   renderServer();
   show('home');
   if (serverOn() && u.server && hasOutbox(u.id)) retryOutbox(u.id).then(renderServer);
@@ -291,6 +293,7 @@ function commitBatch(res) {
   saveData(current().id, session);
   renderFiles();
   renderSvc2();
+  renderSvc3();
   // 달마다 무엇이 새로 들어왔고 무엇이 바뀌었는지 한 줄로 — 같은 내용은 '26년 2월·3월·4월'처럼 묶는다
   const kl = (ks) => [...ks].map((k) => KSHORT[k]).join('·');
   // 이어진 달이 3개 이상이면 '22년 1월~12월'처럼 줄인다
@@ -339,7 +342,7 @@ drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove
 $('#file-input').addEventListener('change', (e) => { const list = [...e.target.files]; e.target.value = ''; handleFiles(list); });
 $('#clear-data').addEventListener('click', () => {
   if (!confirm('이 브라우저에 저장된 매출 자료를 지울까요? (가입 정보는 남습니다)')) return;
-  localStorage.removeItem(K.data(current().id)); session = { tables: null, checks: [], fileInfo: [] }; pendingBatch = null; renderFiles();
+  localStorage.removeItem(K.data(current().id)); session = { tables: null, checks: [], fileInfo: [] }; pendingBatch = null; renderFiles(); renderSvc3();
 });
 
 // 매장 구분 바꾸기 — 다음 리포트부터 할 일·보충 기준이 달라진다
@@ -382,13 +385,11 @@ function openReport(tables, store, checks, fileInfo, settings, { demo = false } 
   const monthly = (tables.daily || []).length < 28 && canMonthly(tables);
   const res = monthly ? analyzeMonthly(tables, { ...settings, storeType: store?.storeType }) : analyze(tables, { ...settings, storeType: store?.storeType });
   if (res.error) { toast(res.error, true); return null; }
-  // 남는 돈 리포트(외식 매장): 분석 결과와 따로 계산한다 — 점주가 적은 비용이 서버로 가지 않게
-  const food = store?.storeType !== 'retail', costs = (!demo && loadJSON(K.costs(store.id))) || {};
-  const m = food ? calcMargin(tables, costs) : null;
-  const ctx = { store, checks, fileInfo, demo, marginLine: m ? marginLine(m) : '',
-    margin: m ? marginSection(tables, costs, { demo, warnings: dataWarnings({ tables, fileInfo }) }) : '' };
+  // 남는 돈은 분석 결과와 따로 계산한다 — 점주가 적은 비용이 서버로 가지 않게
+  const m = store?.storeType !== 'retail' ? calcMargin(tables, demo ? {} : costsOf(store.id)) : null;
+  const ctx = { store, checks, fileInfo, demo, marginLine: m ? marginLine(m) : '' };
   $('#report-slot').innerHTML = monthly ? renderMonthly(res, ctx) : renderReport(res, ctx);
-  if (m) mountMargin($('#report-slot'), { tables, costs, save: demo ? null : (c) => { try { localStorage.setItem(K.costs(store.id), JSON.stringify(c)); } catch { /* 저장 공간 부족: 이번 화면에서만 */ } } });
+  $('#report-slot [data-go=margin]')?.addEventListener('click', (e) => { e.preventDefault(); openMargin(tables, store, fileInfo, { demo }); });
   $('#to-mkt').hidden = demo || !current();
   show('report');
   return res;
@@ -418,6 +419,37 @@ $('#request').addEventListener('click', () => {
     btn.disabled = false; btn.textContent = '리포트 요청';
   }, 30);
 });
+
+// ── 서비스 3: AI 남는 돈 리포트 ─────────────────────
+// 적은 비용은 이 브라우저에만 저장한다(서버로 보내지 않음). 가상 매장 미리 보기는 저장하지 않는다.
+const costsOf = (id) => loadJSON(K.costs(id)) || {};
+function openMargin(tables, store, fileInfo, { demo = false } = {}) {
+  const costs = demo ? {} : costsOf(store.id);
+  $('#margin-slot').innerHTML = renderMargin(tables, costs, { store, demo, warnings: demo ? [] : dataWarnings({ tables, fileInfo }) });
+  mountMargin($('#margin-slot'), { tables, costs, save: demo ? null : (c) => { try { localStorage.setItem(K.costs(store.id), JSON.stringify(c)); } catch { toast('브라우저 저장 공간이 부족해 적은 비용을 저장하지 못했습니다.', true); } } });
+  $('#margin-demo').hidden = !demo;
+  show('margin');
+}
+
+function renderSvc3() {
+  const u = current(), box = $('#svc3'), st = $('#svc3-state');
+  const retail = typeOf(u) === 'retail', m = !retail && session.tables ? calcMargin(session.tables, costsOf(u.id)) : null;
+  st.textContent = m ? '열림' : retail ? '외식 매장용' : '자료 필요'; st.className = m ? 'tag ok' : 'tag';
+  box.classList.toggle('locked', !m);
+  if (!m) {
+    box.innerHTML = retail
+      ? '<p><b>지금은 외식 매장에서만 볼 수 있습니다.</b> 소매 매장은 상품마다 원가율이 크게 달라 아직 계산하지 않습니다.</p>'
+      : '<p><b>주문채널별 또는 전달방식별 매출 파일을 올리면 열립니다.</b> 매장·포장·배달로 나눠 앱·카드 비용과 재료비를 빼고 얼마가 남는지 보여 드립니다.</p><button disabled>남는 돈 리포트 보기</button>';
+    return;
+  }
+  box.innerHTML = `<p>${marginLine(m)}</p>
+    <p class="muted small">${m.assumed.size ? '우리 매장 비용을 적으면 더 정확해집니다. ' : ''}월세·인건비는 빼지 않은 금액입니다.</p>
+    <button type="button" id="open-margin">남는 돈 리포트 보기</button>`;
+  $('#open-margin').addEventListener('click', () => openMargin(session.tables, { ...u, storeType: typeOf(u) }, session.fileInfo));
+}
+$('#demo-margin').addEventListener('click', () => openMargin(demoTables('food'), DEMO_STORES.food, [], { demo: true }));
+for (const id of ['#mg-back', '#mg-back2']) $(id).addEventListener('click', () => (current() ? openHome() : show('login')));
+$('#mg-print').addEventListener('click', () => window.print());
 
 const demoType = () => document.querySelector('input[name=demo-type]:checked')?.value === 'retail' ? 'retail' : 'food';
 $('#demo').addEventListener('click', () => { const t = demoType(); openReport(demoTables(t), DEMO_STORES[t], [], [], {}, { demo: true }); });
