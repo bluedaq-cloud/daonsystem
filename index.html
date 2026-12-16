@@ -298,6 +298,30 @@ section.tools{padding:30px 0 34px;background:#fff;border-bottom:1px solid var(--
 .contact p{color:#C9D4E6;margin-bottom:30px}
 .contact .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .contact .btn{font-size:1.05rem;padding:16px 30px}
+.inq{max-width:640px;margin:26px auto 0;background:#fff;color:var(--txt);border-radius:20px;padding:28px 26px;text-align:left;box-shadow:var(--shadow-lg);scroll-margin-top:84px}
+.inq[hidden]{display:none}
+.inq h3{color:var(--navy);font-size:1.2rem}
+.contact .inq p{color:var(--sub);font-size:.9rem;margin-bottom:18px}
+.inq label{display:block;color:var(--navy);font-weight:700;font-size:.9rem;margin-bottom:14px}
+.inq em{font-style:normal;color:#C24E00;font-size:.76rem;font-weight:700}
+.inq small{color:var(--sub);font-size:.76rem;font-weight:500}
+.inq input[type=text],.inq input[type=email],.inq input[type=tel],.inq textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #C9D3E1;border-radius:10px;font:inherit;font-weight:400;font-size:1rem;color:var(--txt);background:#fff}
+.inq textarea{resize:vertical;min-height:120px}
+.inq input:focus-visible,.inq textarea:focus-visible{outline:2px solid var(--orange);outline-offset:1px;border-color:transparent}
+.inq [aria-invalid=true]{border-color:#C62828!important;background:#FFF6F6!important}
+.inq-row{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:560px){.inq-row{grid-template-columns:1fr 1fr}}
+.inq-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.inq .inq-agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-bottom:6px;cursor:pointer}
+.inq-agree input{width:18px;height:18px;margin-top:2px;accent-color:var(--orange);flex:0 0 auto}
+.inq-priv{font-size:.83rem;color:var(--sub);margin-bottom:16px}
+.inq-priv summary{cursor:pointer;padding:4px 0}
+.inq-priv ul{margin:6px 0 0;padding-left:18px}
+.contact .inq .inq-msg{margin:0 0 12px;font-weight:700;color:#C62828}
+.contact .inq .inq-msg:empty{display:none}
+.contact .inq .inq-msg.ok{color:#1B7A43}
+.inq .btn{border:0;cursor:pointer;font-family:inherit;width:100%;justify-content:center}
+.inq .btn:disabled{opacity:.6;cursor:wait}
 .contact .addr{margin-top:34px;font-size:.85rem;color:var(--muted)}
 footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;padding:22px 16px}
 </style>
@@ -310,7 +334,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
     <nav class="menu">
       <a href="#about">회사소개</a><a href="#lineup">솔루션</a><a href="#cases">설치사례</a><a href="#brandapp">브랜드앱</a><a href="roi-calculator.html">ROI 계산기</a><a href="ai-assistant.html">AI 매장비서</a><a href="#contact">문의</a>
     </nav>
-    <a class="cta-mini" href="tel:010-3350-2125">전화 상담</a>
+    <a class="cta-mini" href="#inquiry">문의하기</a>
     <button class="burger" onclick="document.querySelector('.m-menu').classList.toggle('open')">☰</button>
   </div>
   <nav class="m-menu">
@@ -320,7 +344,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
     <a href="#brandapp" onclick="closeMenu()">브랜드앱 구축</a>
     <a href="roi-calculator.html">ROI 계산기</a>
     <a href="ai-assistant.html">AI 매장비서 클과장</a>
-    <a href="#contact" onclick="closeMenu()">상담 문의</a>
+    <a href="#inquiry" onclick="closeMenu()">문의하기</a>
   </nav>
 </header>
 
@@ -642,7 +666,31 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
     <div class="btns reveal">
       <a class="btn btn-o" href="tel:010-3350-2125">📞 010-3350-2125</a>
       <a class="btn btn-w" href="mailto:bluedaq@gmail.com">✉️ bluedaq@gmail.com</a>
+      <a class="btn btn-w" href="#inquiry" role="button" aria-expanded="false" aria-controls="inquiry">📝 문의하기</a>
     </div>
+    <form id="inquiry" class="inq" hidden novalidate>
+      <h3>문의하기</h3>
+      <p class="inq-lead">남겨 주시면 담당자가 확인하고 연락드립니다.</p>
+      <label>제목 <em>필수</em><input name="title" type="text" maxlength="100" required placeholder="예: 카페 키오스크 1대 견적"></label>
+      <label>문의 내용 <em>필수</em><textarea name="message" rows="5" maxlength="2000" required placeholder="업종, 매장 위치, 필요한 제품을 적어 주시면 더 빨리 답해 드릴 수 있습니다."></textarea></label>
+      <div class="inq-row">
+        <label>메일 주소 <em>필수</em><input name="email" type="email" maxlength="120" required autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+        <label>연락처 <small>선택</small><input name="phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label>
+      </div>
+      <div class="inq-hp" aria-hidden="true"><label>비워 두세요<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <label class="inq-agree"><input name="agree" type="checkbox" required><span>개인정보 수집·이용에 동의합니다. <em>필수</em></span></label>
+      <details class="inq-priv"><summary>수집·이용 내용 보기</summary>
+        <ul>
+          <li>받는 정보: 메일 주소, 연락처(선택), 문의 내용</li>
+          <li>쓰는 곳: 문의 답변과 상담</li>
+          <li>보관 기간: 상담이 끝난 날부터 1년, 그 뒤 삭제 (요청하시면 바로 삭제)</li>
+          <li>전달 방법: 문의를 보낼 때 AWS 서버(호주)를 거쳐 담당자 메일(Gmail)로 전달됩니다. AWS 서버에는 문의 내용을 저장하지 않습니다.</li>
+          <li>동의하지 않으셔도 됩니다. 그때는 전화나 메일로 문의해 주세요.</li>
+        </ul>
+      </details>
+      <p class="inq-msg" role="status" aria-live="polite"></p>
+      <button class="btn btn-o" type="submit">문의 보내기</button>
+    </form>
     <div class="addr">다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415 · 경기도 의정부시 문충로 74</div>
     <div class="map-wrap reveal" style="max-width:640px;margin:22px auto 0">
       <iframe src="https://maps.google.com/maps?q=%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%9D%98%EC%A0%95%EB%B6%80%EC%8B%9C%20%EB%AC%B8%EC%B6%A9%EB%A1%9C74&output=embed" loading="lazy" title="다온시스템 오시는 길 지도" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -681,6 +729,51 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
     el.textContent='0';requestAnimationFrame(step);
   });},{threshold:.4});
   nums.forEach(function(n){io.observe(n);});
+})();
+</script>
+<!-- 문의하기: 입력한 내용은 문의 전용 서버를 거쳐 담당자 메일로만 간다 -->
+<script>
+(function(){
+  var URL_='https://s79079uek5.execute-api.ap-southeast-2.amazonaws.com/inquiry';
+  var f=document.getElementById('inquiry'); if(!f) return;
+  var btn=document.querySelector('[aria-controls="inquiry"]'), msg=f.querySelector('.inq-msg'), send=f.querySelector('button[type=submit]'), busy=false;
+  function open(){
+    f.hidden=false; btn.setAttribute('aria-expanded','true');
+    f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    f.elements.title.focus({preventScroll:true});
+  }
+  document.querySelectorAll('a[href="#inquiry"]').forEach(function(a){ a.addEventListener('click',function(e){
+    e.preventDefault();
+    if(a===btn&&!f.hidden){ f.hidden=true; btn.setAttribute('aria-expanded','false'); return; }
+    open();
+  }); });
+  function byHash(){ if(location.hash==='#inquiry') open(); }
+  addEventListener('hashchange',byHash); byHash();
+  function say(t,ok){ msg.textContent=t; msg.className='inq-msg'+(ok?' ok':''); }
+  function bad(name,t){ var el=f.elements[name]; el.setAttribute('aria-invalid','true'); el.focus(); say(t); }
+  f.addEventListener('input',function(e){ e.target.removeAttribute('aria-invalid'); if(!busy) say(''); });
+  var CALL=' 급하시면 010-3350-2125로 전화해 주세요.';
+  var WHY={title:'제목을 적어 주세요.',message:'문의 내용을 적어 주세요.',email:'메일 주소를 확인해 주세요. 예: name@example.com',phone:'연락처는 숫자와 - 만 적어 주세요.',agree:'개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.'};
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); if(busy) return;
+    var d={}; ['title','message','email','phone','website'].forEach(function(k){ d[k]=f.elements[k].value.trim(); }); d.agree=f.elements.agree.checked;
+    if(!d.title) return bad('title',WHY.title);
+    if(!d.message) return bad('message',WHY.message);
+    if(!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(d.email)) return bad('email',WHY.email);
+    if(!/^[0-9+() -]{0,20}$/.test(d.phone)) return bad('phone',WHY.phone);
+    if(!d.agree) return bad('agree',WHY.agree);
+    busy=true; send.disabled=true; send.textContent='보내는 중…'; say('');
+    var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000);
+    fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d),signal:ctl.signal})
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok&&j.ok===true,err:j.error}; }); })
+      .then(function(r){
+        if(r.ok){ f.reset(); say('문의가 접수되었습니다. 확인하고 연락드리겠습니다.',true); }
+        else if(WHY[r.err]) bad(r.err,WHY[r.err]);
+        else say('문의를 보내지 못했습니다. 적으신 내용은 그대로 있습니다.'+CALL);
+      })
+      .catch(function(){ say('문의를 보내지 못했습니다. 적으신 내용은 그대로 있으니 잠시 뒤 다시 눌러 주세요.'+CALL); })
+      .then(function(){ clearTimeout(timer); busy=false; send.disabled=false; send.textContent='문의 보내기'; });
+  });
 })();
 </script>
 <!-- 네이버 애널리틱스 -->
