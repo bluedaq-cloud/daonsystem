@@ -376,3 +376,15 @@ label.choice input:checked + .opt i { animation: icPop .45s cubic-bezier(.34,1.5
   .flow-icon, .flow-icon::after, label.choice .opt i, #request::after, #open-margin::after { animation: none !important; }
   button, .flow-card, .flow-icon, label.choice .opt i { transition: none !important; }
 }
+
+/* 상담 안내 (모든 화면 아래) */
+.help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 28px 0 8px; padding: 20px 22px; background: #142B52; color: #fff; border-radius: 16px; }
+.help b { font-size: 16px; }
+.help p { margin: 4px 0 0; color: #C9D4E6; font-size: 14px; max-width: 520px; }
+.help-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.help a { display: inline-block; border-radius: 24px; padding: 11px 18px; font-size: 14px; font-weight: 700; text-decoration: none; transition: translate .25s ease; }
+.help a:hover { translate: 0 -2px; }
+.help-call { background: #FF6B00; color: #fff; }
+.help-more { color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+@media print { .help { display: none; } }
+@media (prefers-reduced-motion: reduce) { .help a { transition: none; } .help a:hover { translate: none; } }
