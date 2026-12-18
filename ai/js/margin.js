@@ -1,9 +1,10 @@
-// 서비스 3 · AI 남는 돈 리포트 — 파는 방식(매장·포장·배달)별로 앱·카드 비용, 재료비, 포장용기를 뺀 금액.
+// 서비스 3 · AI 남는 돈 리포트 — 외식: 파는 방식(매장·포장·배달)별로 앱·카드 비용, 재료비, 포장용기를 뺀 금액.
+// 무인 소매(아이스크림·과자 가게): 상품 종류별로 카드수수료, 매입 원가, 분실·도난을 뺀 금액 (아래 '무인 소매' 부분).
 // 재료비까지만 뺀다(월세·인건비 제외). 점주가 비워 둔 비용은 아래 def 값으로 예시하고 '추정'이라고 표시한다.
 // 분석 결과(res)와 따로 계산하므로 비용은 서버로 가지 않는다. 저장은 app.js가 이 브라우저에만 한다.
 
-import { esc, 원, mlabel, table } from './report.js?v=20261216a';
-import { expandPeriod } from './adapters.js?v=20261216a';
+import { esc, 원, mlabel, table } from './report.js?v=20261218a';
+import { expandPeriod } from './adapters.js?v=20261218a';
 
 const VAT = 0.1;                         // 중개수수료·결제수수료·배달비에 더하는 부가세
 const LOW = { fee: 6.8, rider: 1900 };   // '낮은 경우' 예시
@@ -17,7 +18,17 @@ export const COST_FIELDS = [
   { key: 'food', label: '재료비 비율', unit: '%', def: 35, note: '외식업에서 흔히 쓰는 어림값입니다. 메뉴에 따라 크게 다릅니다.' },
   { key: 'pack', label: '포장용기', unit: '원/건', def: 500, note: '포장·배달 주문 1건에 드는 용기·봉투·수저의 어림값입니다.' },
 ];
-const F = Object.fromEntries(COST_FIELDS.map((f) => [f.key, f]));
+// 무인 소매(아이스크림·과자 가게) — 방문 구매만 있다고 본다
+export const RETAIL_FIELDS = [
+  { key: 'ice', label: '아이스크림 매입 원가율', unit: '%', def: 72, note: '무인 아이스크림 가게의 상품 원가율은 65~70%라는 창업 안내가 많고, 아이스크림은 그중 마진이 박한 편이라 조금 높게 잡았습니다.' },
+  { key: 'snack', label: '과자 매입 원가율', unit: '%', def: 65, note: '과자·젤리는 아이스크림보다 마진이 높다는 창업 안내의 어림값입니다. 수입 과자·젤리는 더 낮을 수 있습니다.' },
+  { key: 'drink', label: '음료 매입 원가율', unit: '%', def: 65, note: '어림값입니다. 매입처와 상품에 따라 크게 다릅니다.' },
+  { key: 'etc', label: '기타 매입 원가율', unit: '%', def: 70, note: '종류를 알 수 없는 상품(미분류 등)은 가게 전체 어림값으로 보았습니다.' },
+  { key: 'rcard', label: '카드수수료', unit: '%', def: 0.4, note: '연매출 3억 원 이하 영세 가맹점의 신용카드 우대수수료율입니다(2026년 2월 14일부터, 금융위원회). 체크카드는 0.15%로 더 낮고, 결제대행(PG)으로 받는 무인 결제기는 더 높을 수 있습니다. 현금 결제도 카드로 보았습니다.' },
+  { key: 'loss', label: '분실·도난', unit: '%', def: 2, note: '공개된 통계가 없어 매출의 2%로 가정했습니다. 도난과 유통기한이 지나 버린 상품을 함께 본 값입니다.' },
+];
+const F = Object.fromEntries([...COST_FIELDS, ...RETAIL_FIELDS].map((f) => [f.key, f]));
+const RATE_KEYS = new Set(['food', 'ice', 'snack', 'drink', 'etc']);   // 원가율 칸: 0.35처럼 적으면 % 숫자로 고쳐 달라고 한다
 const GROUPS = [['dine', '매장'], ['take', '포장'], ['deliv', '배달']];
 // 그 방식의 앱·카드 비용에 들어가는 칸
 const APP_KEYS = { dine: ['card'], take: ['card'], deliv: ['fee', 'pay', 'rider', 'ad'] };
@@ -28,8 +39,8 @@ export function parseCost(key, text) {
   if (s === '') return { value: null };
   const v = Number(s), pct = F[key].unit === '%';
   if (!/^\d*\.?\d+$/.test(s) || !Number.isFinite(v)) return { value: null, error: '숫자만 적어 주세요.' };
-  if (key === 'food' && v > 0 && v < 1) return { value: null, error: `${Math.round(v * 100)}처럼 % 숫자로 적어 주세요.` };
-  if (pct && v > (key === 'food' ? 100 : 50)) return { value: null, error: '% 숫자가 너무 큽니다.' };
+  if (RATE_KEYS.has(key) && v > 0 && v < 1) return { value: null, error: `${Math.round(v * 100)}처럼 % 숫자로 적어 주세요.` };
+  if (pct && v > (RATE_KEYS.has(key) ? 100 : 50)) return { value: null, error: '% 숫자가 너무 큽니다.' };
   if (!pct && v > (key === 'ad' ? 1e8 : 1e5)) return { value: null, error: '금액이 너무 큽니다.' };
   return { value: v };
 }
@@ -85,6 +96,7 @@ const keysIn = (m) => new Set([...m.rows.flatMap((r) => APP_KEYS[r.key]), 'food'
 
 // 한 줄 결론: 1만 원어치 팔면 얼마가 남는가
 export function marginLine(m) {
+  if (m.kind === 'retail') return retailLine(m);
   const est = [...keysIn(m)].some((k) => m.assumed.has(k));
   const parts = m.rows.map((r) => (r.left < 0 ? `${r.name}은 <b>${원(-r.rate * 10000)}원 손해</b>` : `${r.name} <b>${원(r.rate * 10000)}원</b>`));
   return `${mlabel(m.period)}에 1만 원어치를 팔면 재료비까지 빼고 ${parts.join(', ')}${m.rows.at(-1).left < 0 ? '입니다' : '이 남았습니다'}${est ? '(추정)' : ''}.`;
@@ -132,6 +144,7 @@ export function marginOut(m) {
 
 // 서비스 3 화면 전체. 채널 자료가 없으면 빈 글자를 돌려준다.
 export function renderMargin(tables, costs = {}, { store = {}, demo = false, warnings = [], generatedAt = new Date() } = {}) {
+  if (store.storeType === 'retail') return renderRetail(tables, costs, { store, demo, warnings, generatedAt });
   const m = calcMargin(tables, costs);
   if (!m) return '';
   const used = keysIn(m);
@@ -161,7 +174,7 @@ export function renderMargin(tables, costs = {}, { store = {}, demo = false, war
 }
 
 // 칸을 고치면 표와 한 줄 결론을 바로 다시 그린다
-export function mountMargin(root, { tables, costs = {}, save }) {
+export function mountMargin(root, { tables, costs = {}, save, retail = false }) {
   const sec = root.querySelector('#s-margin');
   if (!sec) return;
   const cur = { ...costs };
@@ -169,9 +182,121 @@ export function mountMargin(root, { tables, costs = {}, save }) {
     const key = inp.dataset.cost, r = parseCost(key, inp.value), err = inp.closest('label').querySelector('.mg-err');
     err.hidden = !r.error; err.textContent = r.error ? `${r.error} 지금은 예시 값으로 계산합니다.` : '';
     if (r.value == null) delete cur[key]; else cur[key] = r.value;
-    const m = calcMargin(tables, cur);
-    sec.querySelector('.mg-out').innerHTML = marginOut(m);
+    const m = retail ? calcRetail(tables, cur) : calcMargin(tables, cur);
+    sec.querySelector('.mg-out').innerHTML = retail ? retailOut(m) : marginOut(m);
     sec.querySelector('.mg-line').innerHTML = marginLine(m);
     save?.({ ...cur });
   });
+}
+
+
+// ───────── 무인 소매 (아이스크림·과자 가게) ─────────
+// 상품(분류) 자료의 가장 최근 달 매출을 종류별로 묶어, 카드수수료·매입 원가·분실·도난을 뺀다.
+// 월세·전기료(냉동고)·키오스크 이용료·인건비는 빼지 않는다.
+const RGROUPS = [
+  ['ice', '아이스크림', /아이스|빙과|빙수|콘$|하드/],
+  ['snack', '과자', /과자|스낵|젤리|사탕|캔디|초콜|쿠키|껌|비스킷/],
+  ['drink', '음료', /음료|커피|우유|주스|생수|탄산|드링크/],
+  ['etc', '기타', null],
+];
+const rgroupOf = (p) => (RGROUPS.find(([, , re]) => re && (re.test(p.category) || re.test(p.product))) || RGROUPS[3])[0];
+
+export function calcRetail(tables, costs = {}, { today } = {}) {
+  // 상품분류별 자료가 있으면 그것으로(분류가 곧 상품 종류), 없으면 상품별 자료로 묶는다
+  const src = tables?.categories?.length ? tables.categories : tables?.products || [];
+  const all = src.filter((p) => p.period && p.period !== '기간 미상');
+  // 아직 끝나지 않은 이번 달은 그 달 일부라, 끝난 달이 있으면 그 달을 쓴다 (한국 시간 기준)
+  const openM = String(today || new Date(Date.now() + 9 * 36e5).toISOString()).slice(0, 7);
+  const ps = [...new Set(all.map((p) => p.period))].sort(), done = ps.filter((p) => expandPeriod(p).every((m) => m < openM));
+  const period = (done.length ? done : ps).at(-1);
+  const list = all.filter((p) => p.period === period && p.amount > 0);
+  if (!list.length) return null;
+  const months = expandPeriod(period).length;
+  const assumed = new Set(RETAIL_FIELDS.filter((f) => costs[f.key] == null).map((f) => f.key));
+  const u = Object.fromEntries(RETAIL_FIELDS.map((f) => [f.key, costs[f.key] ?? f.def]));
+  const names = {};
+  const rows = RGROUPS.map(([key, name]) => {
+    const g = list.filter((p) => rgroupOf(p) === key);
+    names[key] = [...new Set(g.map((p) => p.category))];
+    const sales = g.reduce((s, p) => s + p.amount, 0), qty = g.reduce((s, p) => s + (p.qty || 0), 0);
+    const card = Math.round(sales * u.rcard / 100), cost = Math.round(sales * u[key] / 100), loss = Math.round(sales * u.loss / 100);
+    const left = sales - card - cost - loss;
+    return { key, name, sales, qty, card, cost, loss, left, rate: left / sales, perItem: qty ? left / qty : null };
+  }).filter((r) => r.sales > 0);
+  const sum = (k) => rows.reduce((s, r) => s + r[k], 0);
+  const total = Object.fromEntries(['sales', 'qty', 'card', 'cost', 'loss', 'left'].map((k) => [k, sum(k)]));
+  total.rate = total.left / total.sales; total.perItem = total.qty ? total.left / total.qty : null;
+  // 분실·도난을 1%p 줄이면 한 달에 더 남는 돈
+  const lossCut = u.loss >= 1 ? Math.round(total.sales * 0.01 / months) : null;
+  return { kind: 'retail', period, months, rows, total, used: u, assumed, names, lossCut };
+}
+
+const rKeysIn = (m) => new Set([...m.rows.map((r) => r.key), 'rcard', 'loss']);
+
+export function retailLine(m) {
+  const est = [...rKeysIn(m)].some((k) => m.assumed.has(k));
+  const parts = m.rows.map((r) => (r.left < 0 ? `${r.name}은 <b>${원(-r.rate * 10000)}원 손해</b>` : `${r.name} <b>${원(r.rate * 10000)}원</b>`));
+  return `${mlabel(m.period)}에 1만 원어치를 팔면 매입 원가까지 빼고 ${parts.join(', ')}${m.rows.at(-1).left < 0 ? '입니다' : '이 남았습니다'}${est ? '(추정)' : ''}.`;
+}
+
+export function retailOut(m) {
+  const used = rKeysIn(m), est = (keys) => (keys.some((k) => used.has(k) && m.assumed.has(k)) ? EST : '');
+  const hasQty = m.total.qty > 0;
+  const cells = (r, name) => [name, 원(r.sales), 원(r.card), 원(r.cost), 원(r.loss), money(r.left), pct(r.rate), ...(hasQty ? [r.perItem == null ? '-' : 원(r.perItem)] : [])];
+  const head = ['상품 종류', '매출(원)', `카드수수료${est(['rcard'])}`, `매입 원가${est(m.rows.map((r) => r.key))}`, `분실·도난${est(['loss'])}`, `남는 돈${est([...used])}`, '남는 비율', ...(hasQty ? ['1건당 남는 돈'] : [])];
+  const rows = [...m.rows.map((r) => cells(r, r.name)), ...(m.rows.length > 1 ? [{ hl: true, cells: cells(m.total, '합계') }] : [])];
+
+  // 가장 많이 파는 종류가 남는 돈에서는 얼마인가
+  const top = [...m.rows].sort((a, b) => b.sales - a.sales)[0];
+  const shareLine = m.rows.length > 1 && m.total.left > 0 && top.left > 0 && Math.abs(top.sales / m.total.sales - top.left / m.total.left) >= 0.02
+    ? `<p>${top.name}은 매출의 <b>${pct(top.sales / m.total.sales)}</b>이지만 남는 돈에서는 <b>${pct(top.left / m.total.left)}</b>입니다.</p>` : '';
+  const lossHtml = m.lossCut ? `<div class="mg-move">
+      <h3>분실·도난을 1%p 줄이면?</h3>
+      <p>${m.months > 1 ? '이 기간 매출로 보면 ' : ''}매출의 1%는 한 달에 약 <b>${만원(m.lossCut)}</b>입니다. 분실·도난을 ${m.used.loss}%에서 ${+(m.used.loss - 1).toFixed(1)}%로 줄이면 그만큼 더 남습니다.</p>
+      <p class="note">무인 매장에서는 결제하지 않은 상품, 유통기한이 지나 버리는 상품이 바로 남는 돈을 줄입니다. 계산대 쪽 카메라 안내문, 늦은 밤 출입 인증, 오래 남은 상품 먼저 할인하기 같은 방법을 함께 보세요.</p>
+    </div>` : '';
+
+  const list = RETAIL_FIELDS.filter((f) => used.has(f.key) && m.assumed.has(f.key));
+  const own = RETAIL_FIELDS.filter((f) => used.has(f.key) && !m.assumed.has(f.key));
+  const grouped = m.rows.map((r) => `${r.name}: ${m.names[r.key].map(esc).join(', ')}`).join(' · ');
+  const how = `<div class="mg-how">
+      <h3>${list.length ? '임의 계산은 이렇게 했습니다. 참고만 하세요' : '이렇게 계산했습니다'}</h3>
+      ${list.length ? `<p>비워 둔 ${list.length}칸은 클과장이 계산한 방식으로 예시했습니다. 실제 매입가·정산 금액과 다를 수 있습니다.</p>` : ''}
+      <ul>${own.length ? `<li><b>점주님이 적은 값</b>: ${own.map((f) => `${f.label} ${m.used[f.key]}%`).join(', ')}</li>` : ''}${list.map((f) => `<li><b>${f.label} ${f.def}%</b>: ${f.note}</li>`).join('')}
+        <li>POS의 분류 이름으로 묶었습니다 — ${grouped}. 이름에 아이스크림·과자·음료가 없는 분류는 기타로 보았습니다.</li>
+        <li>매입 원가율은 판매 금액에 대한 비율입니다(예: 1,000원에 판 상품을 700원에 사 왔으면 70%).</li></ul>
+    </div>`;
+  return `${table(head, rows)}
+    ${shareLine}
+    ${lossHtml}
+    ${how}`;
+}
+
+function renderRetail(tables, costs, { store = {}, demo = false, warnings = [], generatedAt = new Date() } = {}) {
+  const m = calcRetail(tables, costs);
+  if (!m) return '';
+  const used = rKeysIn(m);
+  const gen = `${generatedAt.getFullYear()}-${String(generatedAt.getMonth() + 1).padStart(2, '0')}-${String(generatedAt.getDate()).padStart(2, '0')}`;
+  return `<article class="report">
+  <header class="rp-head">
+    <div class="rp-kicker">클과장 남는 돈 리포트</div>
+    <h1>${esc(store.name || '내 매장')} ${mlabel(m.period)} 남는 돈</h1>
+    <div class="rp-period">자료 <b>${m.period.replace(/-/g, '.')}</b> 상품(분류)별 매출 · 매입 원가까지 뺀 금액</div>
+    <div class="rp-meta">${gen} 작성 · ${esc(store.id || '')} · 무인 매장${store.industry ? `(${esc(store.industry)})` : ''}${demo ? ' · 가상 자료' : ''}</div>
+  </header>
+  <section id="s-margin">
+    <p class="mg-line">${retailLine(m)}</p>
+    <p class="note">매출에서 카드수수료, 매입 원가, 분실·도난을 뺀 금액입니다. <b>월세·전기료(냉동고)·키오스크 이용료는 빼지 않았으니</b> 최종 이익이 아닙니다.</p>
+    ${warnings.map((w) => `<p class="warn">⚠ ${esc(w)}</p>`).join('')}
+    <div class="mg-in">
+      <b>우리 매장 비용을 적어 보세요</b>
+      <p class="note">적으면 바로 다시 계산합니다. 원가율은 판매 금액에 대한 % 숫자로 적으세요. 비워 두면 클과장이 계산한 방식으로 예시합니다. ${demo ? '미리 보기에서 적은 숫자는 저장하지 않습니다.' : '적은 숫자는 이 브라우저에만 저장하고 서버로 보내지 않습니다.'}</p>
+      <div class="mg-fields">${RETAIL_FIELDS.filter((f) => used.has(f.key)).map((f) => `<label>${f.label}
+        <span class="mg-box"><input data-cost="${f.key}" inputmode="decimal" autocomplete="off" value="${costs[f.key] ?? ''}" placeholder="예: ${f.def}"><em>${f.unit}</em></span>
+        <small class="mg-err" hidden></small></label>`).join('')}</div>
+    </div>
+    <div class="mg-out">${retailOut(m)}</div>
+  </section>
+  <footer class="rp-foot">매출은 올린 자료에서, 비용은 점주님이 적은 값과 예시 값으로 코드가 계산했습니다(계산은 이 브라우저 안에서 했습니다). 세무·회계 자료로 쓰지 마시고 참고만 하세요.</footer>
+</article>`;
 }

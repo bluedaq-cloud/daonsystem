@@ -3,6 +3,7 @@
 
 import { makeCalendar, toDate, dow, addDays, daysInMonth, nextMonth, WEEKDAYS } from './calendar.js?v=20261210d';
 import { ols, mape, pearson } from './stats.js?v=20261210d';
+import { useTemp, normalTemp, TEMP_VAR } from './season.js?v=20261218a';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -173,8 +174,11 @@ export function analyze(tables, settings = {}) {
 
   // ── 긴 흐름: 일별보다 앞선 달이 있으면 (월 합계 파일, 없으면 상품 파일 합계·할인 전) ──
   let longFlow = null;
-  const mon = (tables.monthly || []).filter((m) => m.sales > 0);
-  if (mon.length >= 3 && mon.length > months.length) longFlow = { src: 'monthly', rows: mon.map((m) => ({ month: m.month, sales: m.sales, discount: m.discount || 0 })) };
+  // 아직 끝나지 않은 달(이번 달)의 월 합계는 그 달 일부라 월 흐름·월 회귀에서 뺀다 (한국 시간 기준)
+  const openM = String(settings.today || new Date(Date.now() + 9 * 36e5).toISOString()).slice(0, 7);
+  const mon = (tables.monthly || []).filter((m) => m.sales > 0 && m.month < openM);
+  const cutM = (tables.monthly || []).some((m) => m.sales > 0 && m.month >= openM) ? openM : null;
+  if (mon.length >= 3 && mon.length > months.length) longFlow = { src: 'monthly', cut: cutM, rows: mon.map((m) => ({ month: m.month, sales: m.sales, discount: m.discount || 0 })) };
   else if (products && products.periods.length >= 3 && products.periods[0] < months[0].month) {
     longFlow = { src: 'products', rows: products.periods.map((m) => ({ month: m, sales: sum(Object.values(products.byM[m]), (v) => v.amount) })) };
   }
@@ -347,7 +351,7 @@ export function analyze(tables, settings = {}) {
   // 월 자료: 월별 파일 + 일별 자료로 꽉 찬 달 (같은 달이면 일별 합계)
   const mSeries = (() => {
     const map = new Map();
-    for (const m of tables.monthly || []) if (m.sales > 0) {
+    for (const m of tables.monthly || []) if (m.sales > 0 && m.month < openM) {
       const gross = m.gross > m.sales ? m.gross : m.sales + (m.discount || 0);
       map.set(m.month, { month: m.month, sales: m.sales, rate: gross ? (m.discount || 0) / gross : 0 });
     }
@@ -355,12 +359,14 @@ export function analyze(tables, settings = {}) {
     return [...map.values()].sort((a, b) => a.month.localeCompare(b.month));
   })();
   const PROMO = 0.03;
+  const tempOn = useTemp(tables, settings.storeType);
   function monthModel(before) {
     const S = mSeries.filter((m) => m.month < before);
     if (S.length < 10) return null;
     // 방학 일수: 일별 자료에 방학 효과가 보이거나 외식 매장일 때 (소매는 넣지 않는다)
     const useVacM = hasVac || (cal.useVacation && settings.storeType && settings.storeType !== 'retail');
-    const feats = [['상품할인 중', (m) => (m.rate >= PROMO ? 1 : 0)], ['휴일 수', (m) => restN(m.month)], ...(useVacM ? [['방학 일수', (m) => vacN(m.month)]] : [])]
+    // 평년 기온: 아이스크림 비중이 큰 무인 매장 (season.js)
+    const feats = [['상품할인 중', (m) => (m.rate >= PROMO ? 1 : 0)], ['휴일 수', (m) => restN(m.month)], ...(useVacM ? [['방학 일수', (m) => vacN(m.month)]] : []), ...(tempOn ? [[TEMP_VAR, (m) => normalTemp(m.month)]] : [])]
       .filter(([, f]) => new Set(S.map(f)).size > 1);
     if (!feats.length) return null;
     const m = ols(S.map((x) => feats.map(([, f]) => f(x))), S.map((x) => Math.log(x.sales / daysInMonth(x.month))), feats.map(([n]) => n));

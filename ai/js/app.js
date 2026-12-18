@@ -5,15 +5,15 @@
 // 서버 보관(js/server.js)은 SERVER_URL이 있을 때만: 리포트를 만들 때 매출 통계와 예측 결과를 보낸다(엑셀 원본·매장명·연락처·아이디·비밀번호 제외).
 
 import './migrate.js?v=20261214a';
-import { loadFiles } from './adapters.js?v=20261216a';
-import { analyze } from './analysis.js?v=20261211b';
-import { renderReport } from './report.js?v=20261216a';
+import { loadFiles } from './adapters.js?v=20261218a';
+import { analyze } from './analysis.js?v=20261218a';
+import { renderReport } from './report.js?v=20261218a';
 import { DEFAULT_VACATIONS } from './calendar.js?v=20261210d';
-import { demoTables, DEMO_STORES } from './demo.js?v=20261216a';
-import { buildHandoff, buildHandoffMonthly, makeDraft, actionOptions, CHANNELS } from './marketing.js?v=20261210d';
-import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261216a';
-import { mergeData, slimData, monthCoverage, dataWarnings } from './store.js?v=20261216a';
-import { calcMargin, marginLine, renderMargin, mountMargin } from './margin.js?v=20261216a';
+import { demoTables, DEMO_STORES } from './demo.js?v=20261218a';
+import { buildHandoff, buildHandoffMonthly, makeDraft, actionOptions, CHANNELS } from './marketing.js?v=20261218a';
+import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261218a';
+import { mergeData, slimData, monthCoverage, dataWarnings, dataGuide, FORMATS } from './store.js?v=20261218a';
+import { calcMargin, calcRetail, marginLine, renderMargin, mountMargin } from './margin.js?v=20261218a';
 import { serverOn, registerStore, buildPayload, sendPayload, retryOutbox, lastSent, hasOutbox } from './server.js?v=20261211b';
 
 if (serverOn()) document.body.classList.add('srv');
@@ -30,7 +30,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const users = () => JSON.parse(localStorage.getItem(K.users) || '[]');
 const saveUsers = (u) => localStorage.setItem(K.users, JSON.stringify(u));
 const current = () => users().find((u) => u.id === sessionStorage.getItem(K.session)) || null;
-const KIND = { daily: '일자별 매출', weekdaySummary: '요일별 매출', hourlySummary: '시간별 매출', monthly: '월별 매출', products: '상품 판매량', hourlyProducts: '시간별 상품매출', channels: '주문채널', unknown: '알 수 없음', error: '열기 실패' };
+const KIND = { daily: '일자별 매출', weekdaySummary: '요일별 매출', hourlySummary: '시간별 매출', monthly: '월별 매출', products: '상품 판매량', categories: '분류별 매출', hourlyProducts: '시간별 상품매출', channels: '주문채널', unknown: '알 수 없음', error: '열기 실패' };
 
 // 개인 비밀번호: 소금(무작위) + PBKDF2-SHA256 15만 번. 원래 비밀번호는 저장하지 않는다.
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -224,18 +224,36 @@ function renderServer() {
 const ML = (m) => (m.includes('~') ? m.split('~').map(ML).join('~') : `${m.slice(2, 4)}년 ${+m.slice(5)}월`);
 const KSHORT = { daily: '일별', monthly: '월합계', products: '상품', hourly: '시간대', channels: '채널' };
 
+// 자료 점검: 읽지 못한 파일(빼고 분석) · 꼭 필요한데 빠진 자료(콕 집어 다시 요청) · 있으면 좋은 자료
+function guideHtml() {
+  const u = current(), g = dataGuide(session, u ? typeOf(u) : 'food');
+  const fmt = `<details class="formats"><summary>클과장이 읽는 표 모양 보기 (다른 POS 자료일 때)</summary>
+      <p class="small muted">엑셀(.xlsx·.xls)·CSV 모두 됩니다. 제목 줄(첫 줄)의 칸 이름이 아래와 비슷하면 어느 POS 자료든 읽습니다. 칸 이름이 다르면 엑셀에서 제목 줄만 고쳐 올려 주세요.</p>
+      ${'<table class="small"><tr><th>자료</th><th>필요한 칸</th><th>쓰는 곳</th></tr>' + FORMATS.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('') + '</table>'}
+    </details>`;
+  const parts = [];
+  if (g.skipped.length) parts.push(`<div class="warn guide-box"><b>⚠ 분석하지 못한 파일 ${g.skipped.length}개</b> — 이 파일은 빼고, 읽은 자료로만 분석합니다.
+    <ul>${g.skipped.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.why)}</li>`).join('')}</ul></div>`);
+  const need1 = g.need.filter((n) => n.svc === 1), need3 = g.need.filter((n) => n.svc === 3);
+  if (need1.length) parts.push(`<div class="warn guide-box"><b>📌 다시 올려 주세요</b><ul>${need1.map((n) => `<li><b>${esc(n.what)}</b> — ${esc(n.ask)}</li>`).join('')}</ul></div>`);
+  if (need3.length && session.tables) parts.push(`<p class="small muted">${need3.map((n) => esc(n.ask)).join(' ')}</p>`);
+  if (g.skipped.length || need1.length) parts.push(fmt);
+  return parts.join('');
+}
+
 function renderFiles() {
   const { tables, checks, fileInfo } = session;
   const box = $('#files');
   const ask = pendingBatch ? monthAskHtml() : '';
-  if (!tables || !tables.daily.length && !tables.products.length && !(tables.monthly || []).length) {
-    box.innerHTML = ask + (pendingBatch ? '' : '<p class="muted">아직 올린 자료가 없습니다.</p>');
+  if (!tables || !tables.daily.length && !tables.products.length && !(tables.categories || []).length && !(tables.monthly || []).length) {
+    box.innerHTML = ask + (pendingBatch ? '' : (fileInfo || []).length ? guideHtml() : '<p class="muted">아직 올린 자료가 없습니다.</p>');
     $('#request').disabled = true; wireMonthAsk(); return;
   }
   const cov = monthCoverage(session);
   const bad = checks.filter((c) => !c.ok);
   const mixed = dataWarnings(session);
   box.innerHTML = `${ask}
+    ${guideHtml()}
     ${mixed.map((w) => `<p class="warn mixed">⚠ ${esc(w)}</p>`).join('')}
     <div class="months">${cov.map((c) => `<div class="mon"><b>${ML(c.month)}</b>${c.days ? `<small>${c.days}일</small>` : ''}<span>${[c.kinds.has('monthly') && !c.kinds.has('daily') ? 'monthly' : 'daily', 'products', 'hourly', 'channels'].map((k) => `<i class="${c.kinds.has(k) ? 'on' : ''}">${KSHORT[k]}</i>`).join('')}</span></div>`).join('')}</div>
     <div class="filestat">
@@ -252,7 +270,6 @@ function renderFiles() {
   const monthlyOk = tables.daily.length < 28 && canMonthly(tables);
   $('#request').disabled = tables.daily.length < 28 && !monthlyOk;
   if (monthlyOk) box.insertAdjacentHTML('beforeend', '<p class="muted small">일별 매출 없이 월 합계로 <b>월 단위 리포트</b>를 만듭니다. 일자별 매출 파일을 함께 올리면 요일·휴일 효과와 날짜별 예측이 더해집니다.</p>');
-  else if (tables.daily.length < 28) box.insertAdjacentHTML('beforeend', '<p class="warn">일별 매출이 28일 이상(또는 월별 합계가 3개월 이상) 있어야 리포트를 만들 수 있습니다. 지난 달 자료도 올려 주세요.</p>');
   wireMonthAsk();
 }
 
@@ -324,8 +341,9 @@ async function handleFiles(list) {
   if (!current()) return;   // 로그인한 점주만 자료를 쌓는다
   const files = [];
   for (const f of list) {
-    if (!/\.(xlsx|csv)$/i.test(f.name)) { toast(`${f.name}: .xlsx 또는 .csv 파일만 읽습니다.`, true); continue; }
-    files.push({ name: f.name, data: /\.csv$/i.test(f.name) ? await f.text() : await f.arrayBuffer() });
+    if (!/\.(xlsx|xls|csv|txt|tsv|html?)$/i.test(f.name)) { toast(`${f.name}: 엑셀(.xlsx·.xls)이나 CSV 파일이 아니라 읽지 못했습니다. POS에서 엑셀 또는 CSV로 내려받아 올려 주세요.`, true); continue; }
+    // 글자 방식(UTF-8·EUC-KR)은 읽는 쪽에서 알아서 판단하므로 바이트 그대로 넘긴다
+    files.push({ name: f.name, data: await f.arrayBuffer() });
   }
   if (!files.length) return;
   $('#files').insertAdjacentHTML('afterbegin', '<p class="muted">읽는 중…</p>');
@@ -386,7 +404,7 @@ function openReport(tables, store, checks, fileInfo, settings, { demo = false } 
   const res = monthly ? analyzeMonthly(tables, { ...settings, storeType: store?.storeType }) : analyze(tables, { ...settings, storeType: store?.storeType });
   if (res.error) { toast(res.error, true); return null; }
   // 남는 돈은 분석 결과와 따로 계산한다 — 점주가 적은 비용이 서버로 가지 않게
-  const m = store?.storeType !== 'retail' ? calcMargin(tables, demo ? {} : costsOf(store.id)) : null;
+  const m = (store?.storeType === 'retail' ? calcRetail : calcMargin)(tables, demo ? {} : costsOf(store.id));
   const ctx = { store, checks, fileInfo, demo, marginLine: m ? marginLine(m) : '' };
   $('#report-slot').innerHTML = monthly ? renderMonthly(res, ctx) : renderReport(res, ctx);
   $('#report-slot [data-go=margin]')?.addEventListener('click', (e) => { e.preventDefault(); openMargin(tables, store, fileInfo, { demo }); });
@@ -426,28 +444,28 @@ const costsOf = (id) => loadJSON(K.costs(id)) || {};
 function openMargin(tables, store, fileInfo, { demo = false } = {}) {
   const costs = demo ? {} : costsOf(store.id);
   $('#margin-slot').innerHTML = renderMargin(tables, costs, { store, demo, warnings: demo ? [] : dataWarnings({ tables, fileInfo }) });
-  mountMargin($('#margin-slot'), { tables, costs, save: demo ? null : (c) => { try { localStorage.setItem(K.costs(store.id), JSON.stringify(c)); } catch { toast('브라우저 저장 공간이 부족해 적은 비용을 저장하지 못했습니다.', true); } } });
+  mountMargin($('#margin-slot'), { tables, costs, retail: store.storeType === 'retail', save: demo ? null : (c) => { try { localStorage.setItem(K.costs(store.id), JSON.stringify(c)); } catch { toast('브라우저 저장 공간이 부족해 적은 비용을 저장하지 못했습니다.', true); } } });
   $('#margin-demo').hidden = !demo;
   show('margin');
 }
 
 function renderSvc3() {
   const u = current(), box = $('#svc3'), st = $('#svc3-state');
-  const retail = typeOf(u) === 'retail', m = !retail && session.tables ? calcMargin(session.tables, costsOf(u.id)) : null;
-  st.textContent = m ? '열림' : retail ? '외식 매장용' : '자료 필요'; st.className = m ? 'tag ok' : 'tag';
+  const retail = typeOf(u) === 'retail', m = session.tables ? (retail ? calcRetail : calcMargin)(session.tables, costsOf(u.id)) : null;
+  st.textContent = m ? '열림' : '자료 필요'; st.className = m ? 'tag ok' : 'tag';
   box.classList.toggle('locked', !m);
   if (!m) {
     box.innerHTML = retail
-      ? '<p><b>지금은 외식 매장에서만 볼 수 있습니다.</b> 소매 매장은 상품마다 원가율이 크게 달라 아직 계산하지 않습니다.</p>'
+      ? '<p><b>상품별 또는 상품분류별 매출 파일을 올리면 열립니다.</b> 아이스크림·과자·음료로 나눠 카드수수료, 매입 원가, 분실·도난을 빼고 얼마가 남는지 보여 드립니다. 지금은 무인 아이스크림·과자 가게를 기준으로 계산합니다.</p><button disabled>남는 돈 리포트 보기</button>'
       : '<p><b>주문채널별 또는 전달방식별 매출 파일을 올리면 열립니다.</b> 매장·포장·배달로 나눠 앱·카드 비용과 재료비를 빼고 얼마가 남는지 보여 드립니다.</p><button disabled>남는 돈 리포트 보기</button>';
     return;
   }
   box.innerHTML = `<p>${marginLine(m)}</p>
-    <p class="muted small">${m.assumed.size ? '우리 매장 비용을 적으면 더 정확해집니다. ' : ''}월세·인건비는 빼지 않은 금액입니다.</p>
+    <p class="muted small">${m.assumed.size ? '우리 매장 비용을 적으면 더 정확해집니다. ' : ''}${retail ? '월세·전기료' : '월세·인건비'}는 빼지 않은 금액입니다.</p>
     <button type="button" id="open-margin">남는 돈 리포트 보기</button>`;
   $('#open-margin').addEventListener('click', () => openMargin(session.tables, { ...u, storeType: typeOf(u) }, session.fileInfo));
 }
-$('#demo-margin').addEventListener('click', () => openMargin(demoTables('food'), DEMO_STORES.food, [], { demo: true }));
+$('#demo-margin').addEventListener('click', () => { const t = demoType(); openMargin(demoTables(t), DEMO_STORES[t], [], { demo: true }); });
 for (const id of ['#mg-back', '#mg-back2']) $(id).addEventListener('click', () => (current() ? openHome() : show('login')));
 $('#mg-print').addEventListener('click', () => window.print());
 
@@ -465,7 +483,7 @@ $('#print').addEventListener('click', () => window.print());
 // 로그인한 매장(입력·초안을 저장)과 가상 매장 미리 보기(저장 안 함)가 같은 화면 코드를 쓴다.
 const DEMO_MKT_SAMPLE = {
   food: { what: '아메리카노', benefit: '1+1', action: 'kiosk', channel: 'naver', tone: 'friendly' },
-  retail: { what: '오늘의 반찬 3종', benefit: '2팩 구매 시 1,000원 할인', action: 'self', channel: 'naver', tone: 'friendly' },
+  retail: { what: '콘 아이스크림', benefit: '5개 이상 사면 500원 할인', action: 'self', channel: 'naver', tone: 'friendly' },
 };
 
 function renderSvc2() {

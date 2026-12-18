@@ -388,3 +388,12 @@ label.choice input:checked + .opt i { animation: icPop .45s cubic-bezier(.34,1.5
 .help-more { color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
 @media print { .help { display: none; } }
 @media (prefers-reduced-motion: reduce) { .help a { transition: none; } .help a:hover { translate: none; } }
+
+/* 자료 점검 (다른 POS 파일·빠진 자료 안내) */
+.guide-box { padding: 10px 12px; border-radius: 8px; margin: 0 0 10px; background: #fff7f6; border: 1px solid #f3c4c0; }
+.guide-box > b { color: var(--warn); }
+.guide-box ul { margin: 6px 0 0 1.1em; padding: 0; }
+.guide-box li { margin: 3px 0; }
+.formats { margin: 0 0 12px; }
+.formats table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.formats th, .formats td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(0,0,0,.08); vertical-align: top; }

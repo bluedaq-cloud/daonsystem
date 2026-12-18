@@ -2,6 +2,7 @@
 // 규칙: 문장 속 숫자는 모두 분석 결과에서 온다. 매출을 보장·단정하는 말은 쓰지 않는다.
 
 import { WEEKDAYS, dow, HOLIDAYS } from './calendar.js?v=20261210d';
+import { TEMP_VAR, TEMP_DEF } from './season.js?v=20261218a';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const 억 = (v) => (Math.abs(v) >= 1e8 ? `${(v / 1e8).toFixed(2).replace(/0$/, '')}억 원` : `${Math.round(v / 1e4).toLocaleString()}만 원`);
@@ -169,7 +170,7 @@ export function renderReport(r, ctx) {
       ? ` 이 가운데 <b>${esc(NI[0].name)}</b>${josa(NI[0].name, '이', '가')} ${mlabel(r.products.from)} ${만(NI[0].byAmount[0])}원 → ${mlabel(r.products.to)} ${만(NI[0].byAmount.at(-1))}원으로, 늘어난 금액의 ${Math.round((NI[0].byAmount.at(-1) - NI[0].byAmount[0]) / Math.max(1, b.sales - a.sales) * 100)}%를 차지합니다.`
       : '';
     longHtml = `<h3>긴 흐름 <small>${ny(a.month)}~${ny(b.month)}</small></h3>
-      <p>${LF.src === 'monthly' ? '월 합계 파일' : '<b>상품별 매출 파일의 금액 합(할인 전)</b>'}로 본 달별 매출입니다. ${mlabel(a.month)} ${만(a.sales)}원 → ${mlabel(b.month)} ${만(b.sales)}원(${P0(b.sales / a.sales - 1)}).${niLine}${LF.src === 'products' ? ' 할인 전 금액이라 위 실매출보다 큽니다.' : ''}</p>
+      <p>${LF.src === 'monthly' ? '월 합계 파일' : '<b>상품별 매출 파일의 금액 합(할인 전)</b>'}로 본 달별 매출입니다. ${mlabel(a.month)} ${만(a.sales)}원 → ${mlabel(b.month)} ${만(b.sales)}원(${P0(b.sales / a.sales - 1)}).${LF.cut ? ` 아직 끝나지 않은 ${mlabel(LF.cut)}은 그 달 일부라 뺐습니다.` : ''}${niLine}${LF.src === 'products' ? ' 할인 전 금액이라 위 실매출보다 큽니다.' : ''}</p>
       ${bars(LF.rows.map((x) => ({ label: mlabel(x.month), value: x.sales, tone: M.some((m) => m.month === x.month) ? '' : 'muted' })), { note: `달별 ${LF.src === 'monthly' ? '실매출' : '상품 금액 합(할인 전)'}(백만 원) · 회색은 일별 자료가 없는 달` })}`;
   }
 
@@ -427,7 +428,7 @@ export function renderReport(r, ctx) {
   // ── 한계 ──
   const nM = M.length;
   const limits = [
-    `학습 자료가 ${mlabel(M[0].month)}~${mlabel(M[nM - 1].month)} ${nM}개월뿐이라, 다른 계절의 특성(폭염·장마 등)은 반영되지 않았습니다. 날씨·기온 변수를 추가하면 정확도를 높일 수 있습니다.`,
+    `학습 자료가 ${mlabel(M[0].month)}~${mlabel(M[nM - 1].month)} ${nM}개월뿐이라, 다른 계절의 특성(폭염·장마 등)은 반영되지 않았습니다. ${MMo?.names.includes(TEMP_VAR) ? '월 총액에는 평년 기온을 넣었지만, 그해 실제 날씨(폭염·한파·장마)는 반영하지 않습니다.' : '날씨·기온 변수를 추가하면 정확도를 높일 수 있습니다.'}`,
     TB ? `${mlabel(TB.month)} 검증에서 2단계 예측이 월 합계를 ${Math.abs(TB.two.sumErr * 100).toFixed(1)}% ${TB.two.sumErr > 0 ? '높게' : '낮게'} 잡았습니다${TB.two.sumErr > 0.03 ? ' — 실제 실적은 기준과 보수 사이에 놓일 가능성이 있습니다' : ''}.` : '',
     '프로모션, 가격 변경, 신메뉴, 주변 행사는 모델에 없습니다. 실행 제안을 적용하면 예측과 달라지는 것이 정상입니다.',
     '매월 실적을 더해 다시 리포트를 요청하면(롤링 예측) 오차가 줄어듭니다.',
@@ -549,7 +550,7 @@ export function renderReport(r, ctx) {
 
   <section id="s2">
     <h2>2부. 예측</h2>
-    ${MMo ? `<p>월 매출은 ${MMo.names.join('·')}로 달마다 오르내리는 것의 <b>${Math.round(MMo.r2 * 100)}%</b>를 설명합니다${promoC && promoC.p < 0.05 ? `. 상품할인 중인 달은 <b>${P0(promoX - 1)}</b>` : ''}. 날짜별로는:</p>` : ''}
+    ${MMo ? `<p>월 매출은 ${MMo.names.join('·')}${josa(MMo.names.at(-1), '으로', '로')} 달마다 오르내리는 것의 <b>${Math.round(MMo.r2 * 100)}%</b>를 설명합니다${promoC && promoC.p < 0.05 ? `. 상품할인 중인 달은 <b>${P0(promoX - 1)}</b>` : ''}. 날짜별로는:</p>` : ''}
     <p>${coreLabel} ${md.coreNames.length}가지 변수로 하루 매출이 오르내리는 것의 <b>${Math.round(core.r2 * 100)}%</b>를 설명합니다. 점주용으로 줄이면: <b>${hol ? `${holName}은 평일의 ${holX.toFixed(1)}배${wkClosed ? '(토·일 휴무)' : ''}` : `${closedLabel} 휴무(0원)`}${wdC.length ? `, ${wdTxt}` : ''}${vac ? `, 방학은 ${P0(vacX - 1)}` : ''}, 매달 ${P(trM)}</b>.</p>
     ${tlHtml}
     <p>아래 회귀분석은 날짜별 차이(${md.coreNames.join('·')})를 설명하는 데 씁니다.</p>
@@ -557,7 +558,7 @@ export function renderReport(r, ctx) {
       ${MMo ? `<h4>예측 모델의 월 회귀식</h4>
       <p>월 ${MMo.n}개(${mlabel(MMo.from)}~${mlabel(MMo.to)}) · R² ${MMo.r2.toFixed(3)}(수정 R² ${MMo.adjR2.toFixed(3)}) · F p ${pv(MMo.Fp)}. 예측할 때는 하루 평균에 그 달 일수를 곱합니다.</p>
       <p class="eq">ln(하루 평균 실매출) = ${MMo.b0.toFixed(3)} ${MMo.coefs.map((c) => `${c.b >= 0 ? '+' : '−'} ${Math.abs(c.b).toFixed(3)}·${c.name}`).join(' ')}</p>
-      ${table(['변수', '정의', '계수', '매출 영향', '95% 신뢰구간', 'p값'], MMo.coefs.map((c) => [c.name, c.name === '상품할인 중' ? '할인금액이 할인 전 매출의 3% 이상인 달 = 1' : c.name === '휴일 수' ? '그 달 토·일·공휴일 수' : '그 달 방학 일수', c.b.toFixed(3), c.name === '상품할인 중' ? P0(Math.exp(c.b) - 1) : `하루당 ${P(Math.exp(c.b) - 1)}`, `${c.lo.toFixed(3)} ~ ${c.hi.toFixed(3)}`, pv(c.p)]))}
+      ${table(['변수', '정의', '계수', '매출 영향', '95% 신뢰구간', 'p값'], MMo.coefs.map((c) => [c.name, c.name === '상품할인 중' ? '할인금액이 할인 전 매출의 3% 이상인 달 = 1' : c.name === '휴일 수' ? '그 달 토·일·공휴일 수' : c.name === TEMP_VAR ? TEMP_DEF : '그 달 방학 일수', c.b.toFixed(3), c.name === '상품할인 중' ? P0(Math.exp(c.b) - 1) : `${c.name === TEMP_VAR ? '1℃당' : '하루당'} ${P(Math.exp(c.b) - 1)}`, `${c.lo.toFixed(3)} ~ ${c.hi.toFixed(3)}`, pv(c.p)]))}
       <h4>일별 회귀식 (날짜별 차이 설명용)</h4>` : ''}
       <p>${btPlain}</p>
       <p>일별 실매출 ${core.n}일치에 회귀분석을 적용했습니다. 매출은 배수로 움직이므로 로그를 취해 추정했고, 변수 ${md.coreNames.length}개(${md.coreNames.join('·')})로 R² ${core.r2.toFixed(3)}(수정 R² ${core.adjR2.toFixed(3)})입니다.</p>

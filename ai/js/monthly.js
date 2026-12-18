@@ -6,7 +6,8 @@
 
 import { makeCalendar, daysInMonth, nextMonth } from './calendar.js?v=20261210d';
 import { ols } from './stats.js?v=20261210d';
-import { esc, 억, 만, 백만, 원, P, P0, mlabel, josa, table, bars } from './report.js?v=20261216a';
+import { useTemp, normalTemp, TEMP_VAR, TEMP_DEF } from './season.js?v=20261218a';
+import { esc, 억, 만, 백만, 원, P, P0, mlabel, josa, table, bars } from './report.js?v=20261218a';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -16,7 +17,7 @@ const n1 = (v) => (v >= 10 ? Math.round(v).toLocaleString() : v.toFixed(1));
 const pv = (p) => (p == null ? '-' : p < 0.001 ? '<0.001' : p.toFixed(3));
 const sigTxt = (p) => (p < 0.05 ? '유의함' : p < 0.1 ? '10% 수준에서만 유의' : '유의하지 않음');
 const okBad = (ok, mid) => (ok ? '좋음' : mid ? '보통' : '낮음');
-const VAR_DEF = { '상품할인 중': '할인금액이 할인 전 매출의 3% 이상인 달 = 1', '휴일 수': '그 달 토·일·공휴일 수', '방학 일수': '그 달 방학 일수' };
+const VAR_DEF = { '상품할인 중': '할인금액이 할인 전 매출의 3% 이상인 달 = 1', '휴일 수': '그 달 토·일·공휴일 수', '방학 일수': '그 달 방학 일수', [TEMP_VAR]: TEMP_DEF };
 
 // 월 회귀식 설명·검정 (월 단위 리포트 2부)
 function monthModelHtml(r) {
@@ -46,7 +47,7 @@ function monthModelHtml(r) {
     <details class="stat"><summary>통계 자세히 보기 — 월 회귀식·계수·검정</summary>
       <p>월 ${mm.n}개(${mlabel(mm.from)}~${mlabel(mm.to)}) · R² ${mm.r2.toFixed(3)}(수정 R² ${mm.adjR2.toFixed(3)}) · F p ${pv(mm.Fp)}. 예측할 때는 하루 평균에 그달 날수를 곱합니다. 월 자료는 수가 적어 p값이 흔들릴 수 있습니다.</p>
       <p class="eq">ln(하루 평균 실매출) = ${mm.b0.toFixed(3)} ${mm.coefs.map((c) => `${c.b >= 0 ? '+' : '−'} ${Math.abs(c.b).toFixed(3)}·${c.name}`).join(' ')}</p>
-      ${table(['변수', '정의', '계수', '매출 영향', '95% 신뢰구간', 'p값'], mm.coefs.map((c) => [c.name, VAR_DEF[c.name] || '', c.b.toFixed(3), c.name === '상품할인 중' ? P0(Math.exp(c.b) - 1) : `하루당 ${P(Math.exp(c.b) - 1)}`, `${c.lo.toFixed(3)} ~ ${c.hi.toFixed(3)}`, pv(c.p)]))}
+      ${table(['변수', '정의', '계수', '매출 영향', '95% 신뢰구간', 'p값'], mm.coefs.map((c) => [c.name, VAR_DEF[c.name] || '', c.b.toFixed(3), c.name === '상품할인 중' ? P0(Math.exp(c.b) - 1) : `${c.name === TEMP_VAR ? '1℃당' : '하루당'} ${P(Math.exp(c.b) - 1)}`, `${c.lo.toFixed(3)} ~ ${c.hi.toFixed(3)}`, pv(c.p)]))}
       ${table(['검정', '통계량', 'p값', ...(mAC ? ['보정 p값'] : []), '판정'], sigRows)}
       ${table(['적합도 지표', '값', '기준', '판정'], fitRows)}
       ${mAC ? `<p class="note">이웃한 달의 오차가 이어져 있어 변수 판정은 보정 p값(Newey-West, 시차 ${mm.hacLag}개월)으로 했습니다.</p>` : ''}
@@ -59,7 +60,10 @@ export const canMonthly = (tables) => (tables?.monthly || []).filter((m) => m.sa
 
 export function analyzeMonthly(tables, settings = {}) {
   const cal = makeCalendar(settings);
-  const M = [...(tables.monthly || [])].filter((m) => m.sales > 0).sort((a, b) => a.month.localeCompare(b.month))
+  // 아직 끝나지 않은 달(이번 달)의 월 합계는 그 달 일부라 월 흐름·월 회귀에서 뺀다 (한국 시간 기준)
+  const openM = String(settings.today || new Date(Date.now() + 9 * 36e5).toISOString()).slice(0, 7);
+  const cutM = (tables.monthly || []).some((m) => m.sales > 0 && m.month >= openM) ? openM : null;
+  const M = [...(tables.monthly || [])].filter((m) => m.sales > 0 && m.month < openM).sort((a, b) => a.month.localeCompare(b.month))
     .map((m, i, a) => {
       const days = daysInMonth(m.month);
       return { ...m, days, dailyAvg: m.sales / days, ticket: m.orders ? m.sales / m.orders : null,
@@ -95,7 +99,8 @@ export function analyzeMonthly(tables, settings = {}) {
   const restN = (m) => dates(m).filter((d) => cal.isRestDay(d)).length;
   const vacN = (m) => dates(m).filter((d) => cal.isVacation(d)).length;
   const useVacM = cal.useVacation && settings.storeType && settings.storeType !== 'retail';   // 방학은 외식 매장만 (2단계와 같음)
-  const FEATS = [['상품할인 중', (x) => (x.discRate >= PROMO ? 1 : 0)], ['휴일 수', (x) => restN(x.month)], ...(useVacM ? [['방학 일수', (x) => vacN(x.month)]] : [])];
+  const FEATS = [['상품할인 중', (x) => (x.discRate >= PROMO ? 1 : 0)], ['휴일 수', (x) => restN(x.month)], ...(useVacM ? [['방학 일수', (x) => vacN(x.month)]] : []),
+    ...(useTemp(tables, settings.storeType) ? [[TEMP_VAR, (x) => normalTemp(x.month)]] : [])];   // 아이스크림 비중이 큰 무인 매장
   const fitM = (S) => {
     if (S.length < 10) return null;
     const feats = FEATS.filter(([, f]) => new Set(S.map(f)).size > 1);
@@ -148,7 +153,7 @@ export function analyzeMonthly(tables, settings = {}) {
   }
 
   return { mode: 'monthly', months: M, last, prev, trM, sig, band, odd, holMonths, med, base, ahead, lastLevel, products, checks, monthModel: mm, method: useReg ? '월 회귀' : '최근 흐름',
-    meta: { first: M[0].month, last: last.month, n, hasProducts: !!products, calendar: cal } };
+    meta: { first: M[0].month, last: last.month, n, cut: cutM, hasProducts: !!products, calendar: cal } };
 }
 
 function productsMonthly(tables, M, ahead) {
@@ -314,7 +319,7 @@ export function renderMonthly(r, ctx) {
   <header class="rp-head">
     <div class="rp-kicker">클과장 매출 리포트 · 월 단위</div>
     <h1>${esc(store.name || '내 매장')} 매출 분석 · ${range} 예측</h1>
-    <div class="rp-period">자료 <b>${ylabel(r.meta.first)}~${ylabel(r.meta.last)}</b> (월 합계 ${r.meta.n}개월${PR ? ` · 상품 ${PR.periods.map(mlabel).join('·')}` : ''}) · 예측 ${range} 월별</div>
+    <div class="rp-period">자료 <b>${ylabel(r.meta.first)}~${ylabel(r.meta.last)}</b> (월 합계 ${r.meta.n}개월${PR ? ` · 상품 ${PR.periods.map(mlabel).join('·')}` : ''}${r.meta.cut ? ` · 아직 끝나지 않은 ${mlabel(r.meta.cut)}은 뺌` : ''}) · 예측 ${range} 월별</div>
     <div class="rp-meta">${gen} 작성 · ${esc(store.id || '')} · ${retail ? '소매 매장' : '외식 매장'}${store.industry ? `(${esc(store.industry)})` : ''} · 파일 ${fileInfo.length}개</div>
   </header>
   <div class="stale demo">일별 매출 파일 없이 <b>월 합계와 상품별 매출</b>로 만든 월 단위 리포트입니다. 일자별 매출 파일을 함께 올리면 요일·휴일 효과와 날짜별 예측이 더해집니다.</div>

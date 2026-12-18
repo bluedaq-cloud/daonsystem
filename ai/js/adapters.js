@@ -4,13 +4,14 @@
 // 표준 표
 //   daily    : { date:'YYYY-MM-DD', sales, orders }
 //   products : { period:'YYYY-MM', zone, category, product, qty, amount }
+//              (분류별 매출 파일은 상품명이 없어 product에 분류 이름을 넣는다)
 //   hourly   : { period, hour(0~23), qty, amount }            (전체 매장 합)
 //   hourlyProducts : { period, zone, product, hour, qty, amount }
 //   channels : { period, channel, sub, delivery, orders, sales, discount }
 //
 // 법인명·사업자번호 열은 읽지 않는다 (저장·표시하지 않음).
 
-import { readXlsx, readCsv } from './xlsx.js?v=20261210d';
+import { readAny } from './readany.js?v=20261218a';
 
 // 열 이름 대응표: 표준 이름 → 양식별로 쓰이는 이름들 (공백 무시 비교)
 export const SYN = {
@@ -21,9 +22,9 @@ export const SYN = {
   sales: ['실매출', '실매출액', '실판매금액', '매출', '매출액', 'sales'],
   orders: ['주문건수', '주문수', '거래건수', '결제건수', '건수', 'orders'],
   zone: ['매장명', '매장', '구역'],
-  category: ['판매카테고리', '판매카테고리명', '카테고리', '카테고리명', '분류', '상품분류'],
+  category: ['판매카테고리', '판매카테고리명', '카테고리', '카테고리명', '분류', '분류명', '상품분류'],
   product: ['상품명', '메뉴명', '품목명', '상품'],
-  qty: ['판매수량', '수량'],
+  qty: ['판매수량', '수량', '판매건수'],
   amount: ['실판매금액', '실상품매출', '실매출', '판매금액', '매출금액', '금액'],
   channel: ['주문채널', '채널'],
   sub: ['세부채널'],
@@ -183,6 +184,8 @@ export function detectKind(name, rows) {
   if (/주문채널|전달방식|배달포장/.test(n) || flat.includes('주문채널')) return 'channels';
   // 월별 합계(영업월·실매출) — 일별 자료 없이 달 합계만 주는 POS
   if (flat.includes('영업월') || flat.includes('매출월') || (/월별현황|월별매출/.test(n) && !flat.includes('상품명'))) return 'monthly';
+  // 분류별 매출(상품명 없이 분류 합계만) — 무인 매장 POS의 '상품분류별현황'
+  if (!flat.includes('상품명') && (/분류별/.test(n) || flat.includes('분류명')) && flat.some((x) => SYN.sales.map(norm).includes(x))) return 'categories';
   if (/상품판매량|상품별|상품명별/.test(n) || (flat.includes('상품명') && flat.includes('판매수량'))) return 'products';
   if (/시간별매출|시간대별/.test(n) || flat.includes('영업시간')) return 'hourlySummary';
   if (flat.includes('시간대') && rows.slice(1, 6).some((r) => /^\s*\d{1,2}\s*(시|~|-|:)/.test(String(r[0] ?? '')))) return 'hourlySummary';
@@ -311,6 +314,24 @@ function parseProducts(rows, file, hint, out, checks) {
   return { rowsRead: n };
 }
 
+// 분류별 매출: 분류명 · 판매건수(거래건수) · 실매출. 매출이 없는 분류(예: 이용안내)는 뺀다.
+function parseCategories(rows, file, hint, out, checks) {
+  const h = findHeader(rows, [SYN.category, SYN.sales]);
+  if (h < 0) throw new Error('분류별 파일에서 분류명·실매출 열을 찾지 못했습니다');
+  const c = colMap(rows[h]), q = c.qty ?? c.orders;
+  const list = [];
+  for (const r of rows.slice(h + 1)) {
+    if (isTotalRow(r)) continue;
+    const category = String(r[c.category] ?? '').trim(), amount = num(r[c.sales]);
+    if (!category || !amount) continue;
+    list.push({ period: null, zone: '전체', category, product: category, qty: q === undefined ? 0 : num(r[q]), amount });
+  }
+  if (!list.length) throw new Error('분류별 파일에 매출이 있는 분류가 없습니다');
+  checkTotal(rows, h, c.sales, '실매출', file, checks);
+  out._pending.push({ hint, list, target: 'categories', file });
+  return { rowsRead: list.length };
+}
+
 function parseHourlyProducts(rows, file, hint, out, checks) {
   // 1행: 00시 … 23시, 합계 (각 2칸) / 2행: 매장명 · 상품번호 · 상품명 · (판매수량, 실 상품매출) × 25
   const hourRow = rows.findIndex((r) => r.map(norm).includes('00시'));
@@ -353,13 +374,15 @@ function parseChannels(rows, file, out, checks) {
   // 전달방식별 양식: 주문채널은 모두 '전체'이고 줄이 내점·포장·배달로 나뉜다 → 전달방식을 채널로 본다
   const body = rows.slice(h + 1).filter((r) => !isTotalRow(r));
   const byDelivery = body.length > 0 && body.every((r) => /^전체$/.test(String(r[c.channel] ?? '').trim()) && String(r[c.delivery] ?? '').trim() !== '전체');
+  // 채널마다 '전체' 줄이 붙는 양식이 아니면(다른 POS의 한 줄 = 한 채널·전달방식 양식) 모든 줄을 그대로 쓴다
+  const flat = !byDelivery && !body.some((r) => String(r[c.delivery] ?? '').trim() === '전체');
   let channel = '', sub = '', period = null, sum = 0;
   for (const r of rows.slice(h + 1)) {
     if (isTotalRow(r)) continue;
     if (String(r[c.channel] ?? '').trim()) { channel = String(r[c.channel]).trim(); sub = String(r[c.sub] ?? '').trim(); }
     period = period || rangePeriod(rangeFromCell(r[c.period ?? 0])) || periodFromRange(r[c.period ?? 0]);   // 여러 달 파일은 'YYYY-MM~YYYY-MM'
     const delivery = String(r[c.delivery] ?? '').trim();
-    if (byDelivery) { channel = delivery; sub = ''; } else if (delivery !== '전체') continue; // 채널마다 전체·배달·포장·내점 줄이 붙는다 → 전체 줄만 쓴다
+    if (byDelivery) { channel = delivery; sub = ''; } else if (!flat && delivery !== '전체') continue; // 채널마다 전체·배달·포장·내점 줄이 붙는다 → 전체 줄만 쓴다
     sum += num(r[c.sales]);
     out._channels.push({ period: null, channel, sub, delivery, orders: num(r[c.orders]), sales: num(r[c.sales]), discount: num(r[c.discount]) });
   }
@@ -379,7 +402,7 @@ function parseChannels(rows, file, out, checks) {
 // 돌려주는 것: { tables, checks, fileInfo, undated:[파일 이름], months:[이번에 올린 달] }
 // 시간별 상품 원자료(행이 매우 많음)는 시간대 합계로만 남긴다 — 분석에 쓰는 것은 합계뿐이다.
 export async function loadFiles(files, opts = {}) {
-  const out = { daily: [], monthly: [], products: [], hourly: [], hourlyProducts: [], channels: [],
+  const out = { daily: [], monthly: [], products: [], categories: [], hourly: [], hourlyProducts: [], channels: [],
     summaries: [], _pending: [], _hourlySummary: [], _channels: [] };
   const checks = [];
   const fileInfo = [];
@@ -387,29 +410,37 @@ export async function loadFiles(files, opts = {}) {
     const hint = nameHints(f.name);
     let rows;
     try {
-      rows = /\.csv$/i.test(f.name) ? readCsv(typeof f.data === 'string' ? f.data : new TextDecoder('utf-8').decode(f.data)) : await readXlsx(f.data);
+      rows = await readAny(f.name, f.data);
     } catch (e) {
-      fileInfo.push({ name: f.name, kind: 'error', note: '파일을 열지 못했습니다: ' + e.message });
+      // readAny는 점주가 할 일까지 적어 던진다. 그 밖의 오류는 이유 + 다시 내려받기 안내
+      fileInfo.push({ name: f.name, kind: 'error', skipped: true, note: /올려 주세요/.test(e.message) ? e.message : `파일을 열지 못했습니다(${e.message}). POS에서 엑셀(.xlsx) 또는 CSV로 다시 내려받아 올려 주세요.` });
       continue;
     }
     const kind = detectKind(f.name, rows);
+    const size = () => ['daily', 'monthly', 'products', 'categories', 'hourlyProducts', '_channels', 'summaries', '_pending', '_hourlySummary'].reduce((n, k) => n + out[k].length, 0);
+    const before = size();
     try {
       let info = {};
       if (kind === 'daily') info = parseDaily(rows, f.name, out, checks);
       else if (kind === 'hourlySummary' || kind === 'weekdaySummary') info = parseSummary(rows, f.name, kind, out, checks, hint);
       else if (kind === 'products') info = parseProducts(rows, f.name, hint, out, checks);
+      else if (kind === 'categories') info = parseCategories(rows, f.name, hint, out, checks);
       else if (kind === 'monthly') info = parseMonthly(rows, f.name, out, checks);
       else if (kind === 'hourlyProducts') info = parseHourlyProducts(rows, f.name, hint, out, checks);
       else if (kind === 'channels') {
         const before = out._channels.length;
         const r = parseChannels(rows, f.name, out, checks);
+        // 파일 안에 기간이 없으면 파일 이름의 'YYYY년 M월'
+        if (!r.period && hint.year && hint.month) { r.period = `${hint.year}-${String(hint.month).padStart(2, '0')}`; r.periods = [r.period]; }
+        if (!r.period) r.note = "몇 월 자료인지 알 수 없습니다. 파일 이름에 '2026년11월'처럼 달을 넣어 다시 올려 주세요.";
         for (let i = before; i < out._channels.length; i++) out._channels[i].period = r.period;
         info = r;
-      } else { fileInfo.push({ name: f.name, kind, note: '어떤 자료인지 알아보지 못했습니다 (확인 필요)' }); continue; }
+      } else { fileInfo.push({ name: f.name, kind, skipped: true, note: '어떤 자료인지 알아보지 못해 이 파일은 빼고 분석했습니다. 제목 줄(첫 줄)의 칸 이름이 클과장이 읽는 표와 다릅니다.' }); continue; }
+      if (size() === before) { fileInfo.push({ name: f.name, kind, skipped: true, note: '칸 이름은 찾았지만 읽을 숫자 줄이 없어 이 파일은 빼고 분석했습니다. 조회 기간에 매출이 있는지 확인하고 다시 내려받아 올려 주세요.' }); continue; }
       const store = storeNameOf(rows);
       fileInfo.push({ name: f.name, kind, ...info, ...(store ? { store } : {}) });
     } catch (e) {
-      fileInfo.push({ name: f.name, kind, note: e.message });
+      fileInfo.push({ name: f.name, kind, skipped: true, note: `${e.message} — 이 파일은 빼고 분석했습니다.` });
     }
   }
 
@@ -484,7 +515,7 @@ export async function loadFiles(files, opts = {}) {
   }
   const mByMonth = new Map(out.monthly.map((x) => [x.month, x]));
   out.monthly = [...mByMonth.values()].sort((a, b) => a.month.localeCompare(b.month));
-  const allMonths = [...new Set([...months, ...out.monthly.map((x) => x.month), ...out.products.flatMap((p) => expandPeriod(p.period)), ...out.channels.map((c) => c.period)].filter((m) => /^\d{4}-\d{2}$/.test(m || '')))].sort();
+  const allMonths = [...new Set([...months, ...out.monthly.map((x) => x.month), ...out.products.flatMap((p) => expandPeriod(p.period)), ...out.categories.flatMap((p) => expandPeriod(p.period)), ...out.channels.map((c) => c.period)].filter((m) => /^\d{4}-\d{2}$/.test(m || '')))].sort();
   delete out._pending; delete out._hourlySummary; delete out._channels;
   delete out.hourlyProducts; delete out.summaries;
   return { tables: out, checks, fileInfo, undated, months: allMonths };

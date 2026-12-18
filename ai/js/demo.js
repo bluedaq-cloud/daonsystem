@@ -2,7 +2,7 @@
 // 실제 매장 자료와 무관하다. 같은 씨앗값·같은 달이면 언제나 같은 자료가 나온다.
 // 날짜는 '오늘'의 지난 3개월로 맞춘다 — 예측이 늘 앞날을 가리키도록.
 // 그 앞 9개월은 월별현황(월 합계)만 둔다 — 월 회귀(상품할인 중·휴일 수·방학 일수)를 보여 주기 위해.
-// 소매 예시는 일별 자료 4개월 전부터 상품할인(할인 전 매출의 약 15%)을 시작해 매출이 약 20% 오른 가상 매장이다.
+// 소매 예시는 무인 아이스크림·과자 가게다. 여름(6~7월)이 겨울보다 약 1.5배 높고, POS 할인은 없다.
 
 import { makeCalendar, addDays, daysInMonth, dow, nextMonth } from './calendar.js?v=20261210d';
 
@@ -25,18 +25,21 @@ const MENU = [
 ];
 
 const RETAIL = [
-  // [구역, 카테고리, 상품, 가격, 기본 비중, 계절성] — 무인 반찬·간편식 가게 (가상)
-  ['가상 무인마켓', '반찬', '오늘의 반찬 3종', 10000, 16, 0], ['가상 무인마켓', '반찬', '멸치볶음', 5000, 5, 0],
-  ['가상 무인마켓', '반찬', '진미채무침', 5500, 4, 0], ['가상 무인마켓', '반찬', '계란장조림', 6000, 4, 0],
-  ['가상 무인마켓', '반찬', '시금치나물', 4000, 3, -0.1], ['가상 무인마켓', '반찬', '깍두기', 6500, 3, 0],
-  ['가상 무인마켓', '국·찌개', '된장찌개 밀키트', 8000, 6, -0.3], ['가상 무인마켓', '국·찌개', '부대찌개 밀키트', 11000, 6, -0.3],
-  ['가상 무인마켓', '국·찌개', '미역국', 6000, 3, -0.2], ['가상 무인마켓', '간편식', '제육볶음 도시락', 7500, 6, 0],
-  ['가상 무인마켓', '간편식', '김밥 2줄', 6000, 5, 0.1], ['가상 무인마켓', '간편식', '닭가슴살 샐러드', 7000, 3, 0.3],
-  ['가상 무인마켓', '음료', '생수 2L', 1500, 3, 0.4], ['가상 무인마켓', '음료', '탄산음료', 2000, 3, 0.3],
-  ['가상 무인마켓', '음료', '두유 팩', 1200, 2, 0], ['가상 무인마켓', '간식', '아이스크림', 2000, 2, 0.6],
-  ['가상 무인마켓', '간식', '과자 묶음', 3000, 2, 0], ['가상 무인마켓', '간식', '컵라면', 1800, 3, -0.2],
-  ['가상 무인마켓', '생활', '키친타월', 3500, 0.6, 0], ['가상 무인마켓', '생활', '건전지 4입', 5000, 0.15, 0],
-  ['가상 무인마켓', '생활', '고무장갑', 3000, 0.1, 0], ['가상 무인마켓', '간식', '수제 쿠키', 4500, 0.12, 0],
+  // [구역, 카테고리, 상품, 가격, 기본 비중, 계절성] — 무인 아이스크림·과자 가게 (가상)
+  // 비중·계절·요일·시간대는 실제로 잘 운영 중인 무인 아이스크림 가게의 모양을 둥글게 따랐고, 금액·상품은 가상이다.
+  ['가상 무인 아이스크림', '아이스크림', '우유맛 바', 700, 6, 0.3], ['가상 무인 아이스크림', '아이스크림', '과일맛 바', 700, 5, 0.4],
+  ['가상 무인 아이스크림', '아이스크림', '초코 콘', 1200, 7, 0.2], ['가상 무인 아이스크림', '아이스크림', '바닐라 콘', 1200, 5, 0.2],
+  ['가상 무인 아이스크림', '아이스크림', '찹쌀떡 아이스', 1300, 5, 0.1], ['가상 무인 아이스크림', '아이스크림', '컵 아이스크림', 1500, 6, 0.2],
+  ['가상 무인 아이스크림', '아이스크림', '튜브 아이스', 800, 3, 0.45], ['가상 무인 아이스크림', '아이스크림', '홈 아이스크림(대용량)', 4500, 5, 0.35],
+  ['가상 무인 아이스크림', '아이스크림', '아이스 모나카', 1000, 3, 0.2],
+  ['가상 무인 아이스크림', '과자', '봉지 과자', 1300, 7, -0.1], ['가상 무인 아이스크림', '과자', '대용량 과자', 2800, 5, -0.15],
+  ['가상 무인 아이스크림', '과자', '초코 과자', 1500, 5, -0.15], ['가상 무인 아이스크림', '과자', '쿠키', 1800, 4, -0.1],
+  ['가상 무인 아이스크림', '젤리·사탕', '젤리', 1000, 4, 0], ['가상 무인 아이스크림', '젤리·사탕', '수입 젤리', 2000, 2.5, 0],
+  ['가상 무인 아이스크림', '젤리·사탕', '사탕', 800, 1.5, -0.1], ['가상 무인 아이스크림', '젤리·사탕', '초콜릿 바', 1200, 1, -0.2],
+  ['가상 무인 아이스크림', '음료', '탄산음료 캔', 1000, 4, 0.3], ['가상 무인 아이스크림', '음료', '이온음료', 1300, 2, 0.4],
+  ['가상 무인 아이스크림', '음료', '생수', 600, 1.5, 0.3], ['가상 무인 아이스크림', '음료', '바나나 우유', 1200, 1.5, -0.1],
+  ['가상 무인 아이스크림', '기타', '컵라면', 1200, 6, -0.4], ['가상 무인 아이스크림', '기타', '얼음컵', 500, 3, 0.6],
+  ['가상 무인 아이스크림', '기타', '생활 잡화', 2000, 2, 0],
 ];
 
 // 지난 3개월(이번 달 제외)
@@ -46,6 +49,10 @@ function lastThreeMonths(today) {
 }
 // 따뜻한 정도 (7~8월 1, 1~2월 -1) — 계절 상품 비중을 움직인다
 const warm = (ym) => Math.cos((2 * Math.PI * (+ym.slice(5) - 7.5)) / 12);
+// 아이스크림 가게의 계절 (7월 초 1, 1월 초 -1) — 날짜 단위로 부드럽게
+const season = (d) => Math.cos((2 * Math.PI * (+d.slice(5, 7) - 1 + (+d.slice(8, 10) - 1) / 30 - 6)) / 12);
+// 주문 단가: 여름에 조금 높다 (홈 아이스크림·묶음 구매)
+const ticket = (d) => 3700 + 350 * season(d);
 
 export function demoTables(type = 'food', today = new Date().toISOString().slice(0, 10), seed = 7) {
   const retail = type === 'retail';
@@ -57,28 +64,26 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
   for (let m = start.slice(0, 7); m <= end.slice(0, 7); m = nextMonth(m, 1)) periods.push(m);
   const daily = [];
   let d = start, i = 0;
-  const promoFrom = nextMonth(start.slice(0, 7), -4); // 소매: 상품할인 시작 달
-  // 하루 매출(로그). 소매는 토요일·금요일이 높고 일요일은 평일과 비슷한 무인 가게 모양, 외식은 쉬는 날·방학에 크게 는다.
-  const dayLog = (d, t, g, promo) => retail
-    ? 13.85 - (promo ? 0 : 0.18) + 0.22 * (dow(d) === 6 ? 1 : 0) + 0.15 * (dow(d) === 5 && !cal.isPublicHoliday(d) ? 1 : 0) + 0.03 * (dow(d) === 0 ? 1 : 0) + 0.01 * t + 0.09 * g
+  // 하루 매출(로그). 소매(무인 아이스크림)는 여름이 높고 토·금·일이 높으며 화·목이 낮다. 외식은 쉬는 날·방학에 크게 는다.
+  const ICE_DOW = [0.06, 0, -0.13, -0.05, -0.13, 0.08, 0.18];   // 일~토
+  const dayLog = (d, t, g) => retail
+    ? 12.47 + 0.22 * season(d) + (cal.isPublicHoliday(d) && dow(d) > 0 && dow(d) < 6 ? 0.06 : ICE_DOW[dow(d)]) + 0.13 * g
     : Math.log(2.6e6) + 0.95 * (cal.isRestDay(d) ? 1 : 0) + 0.18 * (cal.isVacation(d) ? 1 : 0) - 0.015 * t + (dow(d) === 5 ? 0.15 : 0) + 0.11 * g;
   // 소매 예시에는 '평소와 크게 다른 날'을 하루 넣는다 (가상의 결제기 고장 같은 날)
   const oddDay = addDays(start, 52);
   while (d <= end) {
     const t = i / 30;
-    const lg = dayLog(d, t, gauss(r), true) + (retail && d === oddDay ? -0.9 : 0);
+    const lg = dayLog(d, t, gauss(r)) + (retail && d === oddDay ? -0.9 : 0);
     const sales = Math.round(Math.exp(lg) / 100) * 100;
-    const orders = Math.round(sales / ((retail ? 11000 : 9500) + 600 * gauss(r)));
-    // 소매: 상품할인 금액(할인 전 매출의 약 15%)
-    const discount = retail ? Math.round(sales * (0.15 + 0.02 * gauss(r)) / 0.85 / 100) * 100 : undefined;
-    daily.push(retail ? { date: d, sales, orders, discount } : { date: d, sales, orders });
+    const orders = Math.round(sales / (retail ? ticket(d) + 150 * gauss(r) : 9500 + 600 * gauss(r)));
+    daily.push({ date: d, sales, orders });
     d = addDays(d, 1); i++;
   }
   const MENU_ = retail ? RETAIL : MENU;
   const products = [], hourly = [], hourlyProducts = [], channels = [];
   const hourShape = retail
-    // 무인 반찬가게의 대략적인 하루 모양(저녁 장보기 16~19시가 가장 크고, 밤에도 조금 팔림)을 둥글게 만든 가상 값
-    ? [1.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 2, 2.5, 3, 4, 5, 5.5, 6, 8, 10, 11.5, 11.5, 9, 6, 4, 3, 2]
+    // 무인 아이스크림 가게의 하루 모양(저녁 19~22시가 가장 크고, 하굣길 15~19시, 밤 0~2시에도 조금, 아침 8시에 작은 봉우리)을 둥글게 만든 값
+    ? [2, 1.5, 0.5, 0.3, 0.3, 0.2, 0.4, 1, 1.6, 1.2, 1.5, 2, 2.6, 3.5, 5, 7, 7.5, 8, 8.5, 11, 12.5, 10, 7, 4.5]
     : [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 8, 11, 10, 9, 8, 8, 9, 8, 7, 6, 4, 2, 0];
   // 상품·시간대·채널은 POS 월별 내보내기처럼 다 끝난 달만 만든다 (이번 달은 일별만)
   periods.filter((p) => p < end.slice(0, 7) || end.endsWith(String(daysInMonth(p)))).forEach((p, k) => {
@@ -89,12 +94,12 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
       const amount = Math.round(total * w[j] / W / m[3]) * m[3];
       products.push({ period: p, zone: m[0], category: m[1], product: m[2], qty: amount / m[3], amount });
     });
-    // 달이 갈수록 외식은 오후가 약해지고, 소매는 해가 짧아지며 저녁 장보기가 몰리고 밤·점심이 조금 줄어든다 (가상)
+    // 달이 갈수록 외식은 오후가 약해지고, 소매(아이스크림)는 날이 추워지며 밤늦은 시간이 조금 줄어든다 (가상)
     const hs = hourShape.map((h, hh) => h * (retail
-      ? (hh >= 16 && hh <= 19 ? Math.exp(0.06 * k) : hh >= 22 || hh <= 1 ? Math.exp(-0.1 * k) : hh >= 11 && hh <= 13 ? Math.exp(-0.05 * k) : 1)
+      ? (hh >= 22 || hh <= 1 ? Math.exp(-0.08 * k) : 1)
       : (hh >= 15 && hh <= 18 ? Math.exp(-0.12 * k) : 1)));
     const H = hs.reduce((s, x) => s + x, 0);
-    const per = retail ? 11000 : 9500;
+    const per = retail ? 3700 : 9500;
     hs.forEach((h, hour) => { if (h) hourly.push({ period: p, hour, qty: Math.round(total / per * h / H), amount: Math.round(total * h / H) }); });
     if (!retail) {
       const ord = (v) => Math.round(v / 9500);
@@ -110,12 +115,10 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
   const r2 = rng(seed + (retail ? 150 : 50));
   const monthly = [];
   for (let k = 9; k >= 1; k--) {
-    const m = nextMonth(start.slice(0, 7), -k), promo = retail && m >= promoFrom;
+    const m = nextMonth(start.slice(0, 7), -k);
     let sales = 0;
-    for (let x = 1; x <= daysInMonth(m); x++) sales += Math.round(Math.exp(dayLog(`${m}-${String(x).padStart(2, '0')}`, 0, gauss(r2), promo)) / 100) * 100;
-    const rate = promo ? 0.15 + 0.01 * gauss(r2) : retail ? 0.004 : 0;
-    const discount = Math.round(sales * rate / (1 - rate) / 100) * 100;
-    monthly.push({ month: m, sales, orders: Math.round(sales / (retail ? 11000 : 9500)), gross: sales + discount, discount });
+    for (let x = 1; x <= daysInMonth(m); x++) sales += Math.round(Math.exp(dayLog(`${m}-${String(x).padStart(2, '0')}`, 0, gauss(r2))) / 100) * 100;
+    monthly.push({ month: m, sales, orders: Math.round(sales / (retail ? ticket(`${m}-15`) : 9500)), gross: sales, discount: 0 });
   }
   for (const p of periods.filter((p) => p < end.slice(0, 7) || end.endsWith(String(daysInMonth(p))))) {
     const ds = daily.filter((x) => x.date.startsWith(p));
@@ -127,6 +130,6 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
 
 export const DEMO_STORES = {
   food: { id: 'demo', name: '가상 복합매장 (예시)', storeType: 'food', industry: '카페·외식', region: '가상시 가상구', vacationsSet: true },
-  retail: { id: 'demo', name: '가상 무인마켓 (예시)', storeType: 'retail', industry: '무인 반찬·간편식', region: '가상시 가상구', vacationsSet: true },
+  retail: { id: 'demo', name: '가상 무인 아이스크림 (예시)', storeType: 'retail', industry: '무인 아이스크림·과자', region: '가상시 가상구', vacationsSet: true },
 };
 export const DEMO_STORE = DEMO_STORES.food;
