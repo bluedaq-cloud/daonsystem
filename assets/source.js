@@ -1,7 +1,7 @@
 // 들어온 길 기록: 어느 광고·사이트에서 왔는지와 처음 본 화면을 이 브라우저 탭 안에만 적어 둔다.
 // 손님이 문의 보내기를 눌렀을 때만 문의 내용과 함께 담당자 메일로 간다. 광고 클릭 번호(gclid 등)와 전체 주소는 적지 않는다.
 (function () {
-  var K = 'daon-src', PAGES = { 'roi-calculator.html': 'ROI 계산기', 'ai-assistant.html': '클과장 소개', 'privacy.html': '개인정보처리방침' };
+  var K = 'daon-src', PAGES = { 'roi-calculator.html': 'ROI 계산기', 'ai-assistant.html': '클과장 소개', 'franchise-food.html': '외식 본사 안내', 'privacy.html': '개인정보처리방침' };
   function page(path) { return /\/ai\/(index\.html)?$/.test(path) ? '클과장' : PAGES[path.split('/').pop()] || '메인'; }
   function cut(v) { return String(v || '').replace(/[\x00-\x1f\x7f\s]+/g, ' ').trim().slice(0, 40); }
   function read() { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) { return null; } }
