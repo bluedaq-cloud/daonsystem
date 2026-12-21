@@ -150,3 +150,5 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--orange);outline-of
 .sample th,.sample td{padding:11px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .sample th:first-child{text-align:left}.sample thead th{color:var(--sub);font-size:.84rem;font-weight:600;border-bottom:2px solid var(--navy)}
 .sample tbody th{color:var(--navy);font-weight:700}.sample tbody td:last-child{color:#C24E00;font-weight:800}.sample tbody tr:last-child>*{border-bottom:0}
+.cases.tall .case img{aspect-ratio:4/5}
+@media(min-width:860px){.cases.tall{grid-template-columns:repeat(3,1fr);gap:20px}}
