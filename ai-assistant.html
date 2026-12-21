@@ -395,14 +395,15 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   </div>
 </section>
 
-<footer>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415<br>© 2026 DAON SYSTEM. All rights reserved. · AI 매장비서 클과장 · www.daonsysteminc.com</footer>
+<footer>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415 · <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a><br>© 2026 DAON SYSTEM. All rights reserved. · AI 매장비서 클과장 · www.daonsysteminc.com</footer>
 <script>
 // 본사 상담 버튼: 문의 폼에 제목과 적을 항목을 미리 넣어 준다 (보내기를 눌러야 전달된다)
 document.getElementById('hqInquiry').addEventListener('click',function(){
-  try{ sessionStorage.setItem('daon-inquiry',JSON.stringify({title:'프랜차이즈 본사 도입 상담',message:'브랜드명: \n업종(외식/무인소매): \n매장 수: \n지금 쓰는 POS: \n궁금한 점: '})); }catch(e){}
+  try{ sessionStorage.setItem('daon-inquiry',JSON.stringify({title:'프랜차이즈 본사 도입 상담',interest:'AI 매장비서 클과장',message:'지금 쓰는 POS: \n궁금한 점: '})); }catch(e){}
 });
 </script>
 <!-- 네이버 애널리틱스 -->
+<script src="assets/source.js?v=20261221"></script>
 <script src="assets/notrack.js"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">

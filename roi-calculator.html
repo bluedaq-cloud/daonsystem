@@ -299,7 +299,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
 
 <a class="peek" id="peek" href="#result"><span id="peekLabel">월 순 절감액</span><b id="peekVal"></b></a>
 
-<footer>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415<br>© 2026 DAON SYSTEM. All rights reserved. · www.daonsysteminc.com</footer>
+<footer>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415 · <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a><br>© 2026 DAON SYSTEM. All rights reserved. · www.daonsysteminc.com</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -372,9 +372,10 @@ $('toInquiry').addEventListener('click', () => {
   const i = read(), o = roi(i);
   try { sessionStorage.setItem('daon-inquiry', JSON.stringify({
     title: `브랜드앱 견적 상담 (${num(i.stores)}개 매장)`,
+    stores: i.stores, interest: '브랜드앱',
     message: ['[ROI 계산기 결과]', `매장 수: ${num(i.stores)}개`, `매장당 월 배달앱 매출: ${man(i.sales)}`,
       `배달앱 수수료: 중개 ${i.fee.toFixed(1)}% + 결제 ${i.pay.toFixed(1)}%`, `브랜드앱 전환 비율: ${i.shift}%`, `초기 구축비: ${man(i.setup)}`,
-      `월 ${o.monthly < 0 ? '추가 비용' : '순 절감액'}: ${man(Math.abs(o.monthly))} / 회수기간: ${o.payback}`, '', '브랜드명과 궁금한 점: '].join('\n'),
+      `월 ${o.monthly < 0 ? '추가 비용' : '순 절감액'}: ${man(Math.abs(o.monthly))} / 회수기간: ${o.payback}`, '', '궁금한 점: '].join('\n'),
   })); } catch(e) {}
 });
 
@@ -382,6 +383,7 @@ $('toInquiry').addEventListener('click', () => {
 if('IntersectionObserver' in window) new IntersectionObserver(es => $('peek').classList.toggle('off', es[0].isIntersecting || es[0].boundingClientRect.top < 0)).observe($('result'));
 </script>
 <!-- 네이버 애널리틱스 -->
+<script src="assets/source.js?v=20261221"></script>
 <script src="assets/notrack.js"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">

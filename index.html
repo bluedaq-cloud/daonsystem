@@ -310,8 +310,17 @@ section.tools{padding:30px 0 34px;background:#fff;border-bottom:1px solid var(--
 .inq em{font-style:normal;color:#C24E00;font-size:.76rem;font-weight:700}
 .inq small{color:var(--sub);font-size:.76rem;font-weight:500}
 .inq input[type=text],.inq input[type=email],.inq input[type=tel],.inq textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #C9D3E1;border-radius:10px;font:inherit;font-weight:400;font-size:1rem;color:var(--txt);background:#fff}
+.inq select{display:block;width:100%;margin-top:6px;padding:12px 38px 12px 14px;border:1px solid #C9D3E1;border-radius:10px;font:inherit;font-weight:400;font-size:1rem;color:var(--txt);-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23596473' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.inq-pick{border:0;margin:0 0 14px;padding:0;min-width:0}
+.inq-pick legend{color:var(--navy);font-weight:700;font-size:.9rem;margin-bottom:8px;padding:0}
+.inq .inq-pick label{display:inline-block;position:relative;margin:0 4px 8px 0;font-weight:600;cursor:pointer}
+.inq-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.inq-pick span{display:block;padding:9px 14px;border:1px solid #C9D3E1;border-radius:20px;background:#fff;font-size:.88rem}
+.inq-pick input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.inq-pick input:focus-visible+span{outline:2px solid var(--orange);outline-offset:2px}
+.inq-priv a,footer a{text-decoration:underline;text-underline-offset:2px}
 .inq textarea{resize:vertical;min-height:120px}
-.inq input:focus-visible,.inq textarea:focus-visible{outline:2px solid var(--orange);outline-offset:1px;border-color:transparent}
+.inq input:focus-visible,.inq textarea:focus-visible,.inq select:focus-visible{outline:2px solid var(--orange);outline-offset:1px;border-color:transparent}
 .inq [aria-invalid=true]{border-color:#C62828!important;background:#FFF6F6!important}
 .inq-row{display:grid;grid-template-columns:1fr;gap:0 14px}
 @media(min-width:560px){.inq-row{grid-template-columns:1fr 1fr}}
@@ -674,9 +683,22 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
     </div>
     <form id="inquiry" class="inq" hidden novalidate>
       <h3>문의하기</h3>
-      <p class="inq-lead">남겨 주시면 담당자가 확인하고 연락드립니다.</p>
-      <label>제목 <em>필수</em><input name="title" type="text" maxlength="100" required placeholder="예: 카페 키오스크 1대 견적"></label>
-      <label>문의 내용 <em>필수</em><textarea name="message" rows="5" maxlength="2000" required placeholder="업종, 매장 위치, 필요한 제품을 적어 주시면 더 빨리 답해 드릴 수 있습니다."></textarea></label>
+      <p class="inq-lead">프랜차이즈 본사도, 매장 한 곳도 좋습니다. 남겨 주시면 담당자가 확인하고 연락드립니다.</p>
+      <div class="inq-row">
+        <label>브랜드명·매장명 <em>필수</em><input name="brand" type="text" maxlength="60" required autocomplete="organization" placeholder="예: 다온치킨"></label>
+        <label>담당자·직책 <small>선택</small><input name="who" type="text" maxlength="40" autocomplete="name" placeholder="예: 홍길동 팀장"></label>
+        <label>업종 <small>선택</small><select name="biz"><option value="">골라 주세요</option><option>외식(음식점·카페)</option><option>무인 매장</option><option>소매·편의점</option><option>기타</option></select></label>
+        <label>매장 수 <small>선택</small><select name="stores"><option value="">골라 주세요</option><option>창업 준비 중</option><option>1개</option><option>2~9개</option><option>10~49개</option><option>50~99개</option><option>100개 이상</option></select></label>
+      </div>
+      <fieldset class="inq-pick"><legend>관심 분야 <small>선택 · 여러 개 고를 수 있습니다</small></legend>
+        <label><input type="checkbox" name="interest" value="브랜드앱"><span>브랜드앱</span></label>
+        <label><input type="checkbox" name="interest" value="키오스크"><span>키오스크</span></label>
+        <label><input type="checkbox" name="interest" value="테이블오더"><span>테이블오더</span></label>
+        <label><input type="checkbox" name="interest" value="포스(POS)"><span>포스(POS)</span></label>
+        <label><input type="checkbox" name="interest" value="무인 매장"><span>무인 매장</span></label>
+        <label><input type="checkbox" name="interest" value="AI 매장비서 클과장"><span>AI 매장비서</span></label>
+      </fieldset>
+      <label>문의 내용 <em>필수</em><textarea name="message" rows="5" maxlength="2000" required placeholder="매장 위치, 필요한 제품과 대수, 원하는 시기를 적어 주시면 더 빨리 답해 드릴 수 있습니다."></textarea></label>
       <div class="inq-row">
         <label>메일 주소 <em>필수</em><input name="email" type="email" maxlength="120" required autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
         <label>연락처 <small>선택</small><input name="phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label>
@@ -685,11 +707,14 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
       <label class="inq-agree"><input name="agree" type="checkbox" required><span>개인정보 수집·이용에 동의합니다. <em>필수</em></span></label>
       <details class="inq-priv"><summary>수집·이용 내용 보기</summary>
         <ul>
-          <li>받는 정보: 메일 주소, 연락처(선택), 문의 내용</li>
-          <li>쓰는 곳: 문의 답변과 상담</li>
+          <li>꼭 받는 정보: 브랜드명·매장명, 문의 내용, 메일 주소</li>
+          <li>적어 주시면 받는 정보: 담당자·직책, 업종, 매장 수, 관심 분야, 연락처</li>
+          <li>함께 전달되는 정보: 들어오신 길(광고·검색 등)과 처음 본 화면</li>
+          <li>쓰는 곳: 문의 답변과 상담, 어떤 안내가 도움이 됐는지 확인</li>
           <li>보관 기간: 상담이 끝난 날부터 1년, 그 뒤 삭제 (요청하시면 바로 삭제)</li>
-          <li>전달 방법: 문의를 보낼 때 AWS 서버(호주)를 거쳐 담당자 메일(Gmail)로 전달됩니다. AWS 서버에는 문의 내용을 저장하지 않습니다.</li>
-          <li>동의하지 않으셔도 됩니다. 그때는 전화나 메일로 문의해 주세요.</li>
+          <li>전달 방법: 문의를 보낼 때 AWS 서버(호주)를 거쳐 담당자 메일(Gmail, 미국 구글)로 전달됩니다. AWS 서버에는 문의 내용을 저장하지 않습니다.</li>
+          <li>동의하지 않으셔도 됩니다. 그때는 이 폼 대신 전화로 문의해 주세요.</li>
+          <li>자세한 내용: <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></li>
         </ul>
       </details>
       <p class="inq-msg" role="status" aria-live="polite"></p>
@@ -702,7 +727,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   </div>
 </section>
 
-<footer>© 2026 DAON SYSTEM. All rights reserved. · www.daonsysteminc.com</footer>
+<footer><a href="privacy.html">개인정보처리방침</a><br>© 2026 DAON SYSTEM. All rights reserved. · www.daonsysteminc.com</footer>
 
 <script>
 function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
@@ -735,6 +760,7 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
   nums.forEach(function(n){io.observe(n);});
 })();
 </script>
+<script src="assets/source.js?v=20261221"></script>
 <!-- 문의하기: 입력한 내용은 문의 전용 서버를 거쳐 담당자 메일로만 간다 -->
 <script>
 (function(){
@@ -744,17 +770,25 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
   function open(jump){
     f.hidden=false; btn.setAttribute('aria-expanded','true');
     f.scrollIntoView({block:'start',behavior:jump||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    f.elements.title.focus({preventScroll:true});
+    f.elements.brand.focus({preventScroll:true});
   }
   document.querySelectorAll('a[href="#inquiry"]').forEach(function(a){ a.addEventListener('click',function(e){
     e.preventDefault();
     if(a===btn&&!f.hidden){ f.hidden=true; btn.setAttribute('aria-expanded','false'); return; }
     open();
   }); });
-  // ROI 계산기·클과장 소개에서 넘어오면 제목과 내용을 미리 적어 준다. 이미 적은 글은 덮어쓰지 않는다.
+  // ROI 계산기·클과장 소개에서 넘어오면 내용·매장 수·관심 분야를 미리 채운다. 이미 적은 글은 덮어쓰지 않는다.
+  var topic='';
+  function bucket(n){ return n>=100?'100개 이상':n>=50?'50~99개':n>=10?'10~49개':n>=2?'2~9개':n===1?'1개':''; }
+  function picked(){ return [].filter.call(f.querySelectorAll('[name=interest]'),function(x){return x.checked;}).map(function(x){return x.value;}); }
   try{
     var pre=JSON.parse(sessionStorage.getItem('daon-inquiry')||'null'); sessionStorage.removeItem('daon-inquiry');
-    if(pre) ['title','message'].forEach(function(k){ if(typeof pre[k]==='string'&&!f.elements[k].value) f.elements[k].value=pre[k].slice(0,f.elements[k].maxLength); });
+    if(pre){
+      if(typeof pre.title==='string') topic=pre.title;
+      if(typeof pre.message==='string'&&!f.elements.message.value) f.elements.message.value=pre.message.slice(0,2000);
+      if(!f.elements.stores.value) f.elements.stores.value=bucket(Number(pre.stores)||0);
+      f.querySelectorAll('[name=interest]').forEach(function(x){ if(x.value===pre.interest) x.checked=true; });
+    }
   }catch(e){}
   function byHash(){ if(location.hash==='#inquiry') open(true); }
   addEventListener('hashchange',byHash); byHash();
@@ -768,11 +802,13 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
   function bad(name,t){ var el=f.elements[name]; el.setAttribute('aria-invalid','true'); el.focus(); say(t); }
   f.addEventListener('input',function(e){ e.target.removeAttribute('aria-invalid'); if(!busy) say(''); });
   var CALL=' 급하시면 010-3350-2125로 전화해 주세요.';
-  var WHY={title:'제목을 적어 주세요.',message:'문의 내용을 적어 주세요.',email:'메일 주소를 확인해 주세요. 예: name@example.com',phone:'연락처는 숫자와 - 만 적어 주세요.',agree:'개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.'};
+  var WHY={brand:'브랜드명이나 매장명을 적어 주세요.',who:'담당자·직책은 40자까지 적을 수 있습니다.',message:'문의 내용을 적어 주세요.',email:'메일 주소를 확인해 주세요. 예: name@example.com',phone:'연락처는 숫자와 - 만 적어 주세요.',agree:'개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.'};
   f.addEventListener('submit',function(e){
     e.preventDefault(); if(busy) return;
-    var d={}; ['title','message','email','phone','website'].forEach(function(k){ d[k]=f.elements[k].value.trim(); }); d.agree=f.elements.agree.checked;
-    if(!d.title) return bad('title',WHY.title);
+    var d={}; ['brand','who','biz','stores','message','email','phone','website'].forEach(function(k){ d[k]=f.elements[k].value.trim(); }); d.agree=f.elements.agree.checked;
+    d.interest=picked(); d.title=(d.brand+' - '+(topic||(d.interest.length?d.interest.join(', ')+' 문의':'홈페이지 문의'))).slice(0,100);
+    d.src=window.daonSource?window.daonSource():'';
+    if(!d.brand) return bad('brand',WHY.brand);
     if(!d.message) return bad('message',WHY.message);
     if(!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(d.email)) return bad('email',WHY.email);
     if(!/^[0-9+() -]{0,20}$/.test(d.phone)) return bad('phone',WHY.phone);
@@ -782,7 +818,7 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
     fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d),signal:ctl.signal})
       .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok&&j.ok===true,err:j.error}; }); })
       .then(function(r){
-        if(r.ok){ f.reset(); say('문의가 접수되었습니다. 확인하고 연락드리겠습니다.',true); }
+        if(r.ok){ f.reset(); topic=''; say('문의가 접수되었습니다. 확인하고 연락드리겠습니다.',true); }
         else if(WHY[r.err]) bad(r.err,WHY[r.err]);
         else say('문의를 보내지 못했습니다. 적으신 내용은 그대로 있습니다.'+CALL);
       })
