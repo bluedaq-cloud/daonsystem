@@ -394,7 +394,7 @@ section.tracks{padding:44px 0 20px}
   <nav class="m-menu">
     <a href="#about" onclick="closeMenu()">회사소개</a>
     <a href="franchise-food.html">외식 프랜차이즈 본사</a>
-    <a href="#unmanned" onclick="closeMenu()">무인매장 본사</a>
+    <a href="franchise-unmanned.html">무인소매 프랜차이즈 본사</a>
     <a href="#lineup" onclick="closeMenu()">솔루션 라인업</a>
     <a href="#cases" onclick="closeMenu()">설치 사례</a>
     <a href="#brandapp" onclick="closeMenu()">브랜드앱 구축</a>
@@ -440,9 +440,9 @@ section.tracks{padding:44px 0 20px}
         <img src="assets/cases/torder.jpg" alt="" width="640" height="480">
         <span><b>외식 프랜차이즈 본사</b><small>음식점 · 카페 · 치킨 · 분식</small><i>POS·키오스크·테이블오더를 가맹점 전체에 같은 방식으로 도입하고, 브랜드앱으로 배달앱 수수료를 줄입니다.</i><em>외식 본사 안내 보기 →</em></span>
       </a>
-      <a class="track" href="#unmanned">
+      <a class="track" href="franchise-unmanned.html">
         <img src="assets/selfcheckout.jpg" alt="" width="210" height="565" class="fit">
-        <span><b>무인소매 프랜차이즈 본사</b><small>아이스크림 · 과자 · 밀키트 · 문구</small><i>바코드 셀프계산대로 무인 판매를 시작하고, 무엇을 얼마나 채울지까지 AI가 알려 드립니다.</i><em>무인매장 안내 보기 →</em></span>
+        <span><b>무인소매 프랜차이즈 본사</b><small>아이스크림 · 과자 · 밀키트 · 문구</small><i>바코드 셀프계산대로 무인 판매를 시작하고, 무엇을 얼마나 채울지까지 AI가 알려 드립니다.</i><em>무인소매 본사 안내 보기 →</em></span>
       </a>
     </div>
   </div>
@@ -649,7 +649,7 @@ section.tracks{padding:44px 0 20px}
       <div class="r-item"><b>편의점형</b><span>많은 상품의 매출을 종류별로 나눠 보기</span></div>
     </div>
     <div class="cases-foot reveal">
-      <p>키오스크 렌탈로 시작하면 <b>대당 월 3만 원~</b>(VAT 별도)입니다. 매장에 맞는 기종과 설치·AS 범위는 상담 때 함께 정해 드립니다. <a href="#rental">렌탈 조건 보기</a></p>
+      <p>키오스크 렌탈로 시작하면 <b>대당 월 3만 원~</b>(VAT 별도)입니다. 매장에 맞는 기종과 설치·AS 범위는 상담 때 함께 정해 드립니다. <a href="franchise-unmanned.html">기종 비교와 비용 자세히 보기</a></p>
       <a class="btn btn-o" href="#inquiry" data-topic="무인소매 본사 도입 상담" data-biz="무인 매장" data-interest="무인 매장" data-message="파는 상품: \n궁금한 점: ">무인소매 본사 상담하기</a>
     </div>
   </div>
@@ -742,7 +742,7 @@ section.tracks{padding:44px 0 20px}
       <div class="model r-item"><h4>렌탈·임대형</h4><b>초기비용 부담 없이 월 렌탈료</b><p>예) 키오스크 월 3만 원~ (대당, VAT 별도)</p></div>
       <div class="model r-item"><h4>구독형</h4><b>매장관리·통합 시스템 월정액</b><p>초기 구축 없이 즉시 사용</p></div>
     </div>
-    <!-- 렌탈 가격을 바꿀 때: 이 상자, 키오스크 타일, 렌탈·임대형 카드, 무인매장 아래 문구, franchise-food.html을 함께 고친다 -->
+    <!-- 렌탈 가격을 바꿀 때: 이 상자, 키오스크 타일, 렌탈·임대형 카드, 무인매장 아래 문구, franchise-food.html, franchise-unmanned.html을 함께 고친다 -->
     <div class="rental reveal" id="rental">
       <div class="rental-img"><img src="assets/kiosk-rental.webp" alt="비버 안드로이드 키오스크. 영수증 프린터, 바코드 스캐너, 카드 리더 일체형" width="331" height="740" loading="lazy"></div>
       <div>
@@ -860,7 +860,7 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
   nums.forEach(function(n){io.observe(n);});
 })();
 </script>
-<script src="assets/source.js?v=20261221b"></script>
+<script src="assets/source.js?v=20261221c"></script>
 <!-- 문의하기: 입력한 내용은 문의 전용 서버를 거쳐 담당자 메일로만 간다 -->
 <script src="assets/inquiry.js?v=20261221"></script>
 <!-- 네이버 애널리틱스 -->
