@@ -9,6 +9,7 @@ import { makeCalendar, addDays, daysInMonth, dow, nextMonth } from './calendar.j
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
+// 외식 예시는 1층 카페 + 2층 키친인 조금 큰 매장이다 (한 달 매출 6~7천만 원 안팎). 전국 평균보다 크지만 흔히 볼 수 있는 크기로 맞췄다.
 const MENU = [
   // [구역, 카테고리, 상품, 가격, 기본 비중, 계절성(+면 따뜻해질수록 증가)]
   ['가상카페(1층)', '커피', 'ICE 아메리카노', 4500, 14, 0.25], ['가상카페(1층)', '커피', 'HOT 아메리카노', 4500, 10, -0.3],
@@ -21,7 +22,6 @@ const MENU = [
   ['가상키친(2층)', '푸드', '크림 파스타', 13000, 5, -0.1], ['가상키친(2층)', '푸드', '토마토 파스타', 12000, 4, 0],
   ['가상키친(2층)', '푸드', '치킨 샐러드', 11000, 3, 0.15], ['가상키친(2층)', '푸드', '떡볶이 세트', 14000, 4, 0],
   ['가상키친(2층)', '푸드', '감자튀김', 6000, 3, 0], ['가상키친(2층)', '푸드', '핫도그', 5500, 2, 0],
-  ['가상놀이터(3층)', '이용권', '주말 종일 이용권', 18000, 3, -0.4], ['가상놀이터(3층)', '이용권', '평일 2시간 이용권', 9000, 2, 0],
 ];
 
 const RETAIL = [
@@ -68,7 +68,7 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
   const ICE_DOW = [0.06, 0, -0.13, -0.05, -0.13, 0.08, 0.18];   // 일~토
   const dayLog = (d, t, g) => retail
     ? 12.47 + 0.22 * season(d) + (cal.isPublicHoliday(d) && dow(d) > 0 && dow(d) < 6 ? 0.06 : ICE_DOW[dow(d)]) + 0.13 * g
-    : Math.log(2.6e6) + 0.95 * (cal.isRestDay(d) ? 1 : 0) + 0.18 * (cal.isVacation(d) ? 1 : 0) - 0.015 * t + (dow(d) === 5 ? 0.15 : 0) + 0.11 * g;
+    : Math.log(1.66e6) + 0.62 * (cal.isRestDay(d) ? 1 : 0) + 0.18 * (cal.isVacation(d) ? 1 : 0) - 0.015 * t + (dow(d) === 5 ? 0.15 : 0) + 0.11 * g;
   // 소매 예시에는 '평소와 크게 다른 날'을 하루 넣는다 (가상의 결제기 고장 같은 날)
   const oddDay = addDays(start, 52);
   while (d <= end) {
@@ -88,7 +88,7 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
   // 상품·시간대·채널은 POS 월별 내보내기처럼 다 끝난 달만 만든다 (이번 달은 일별만)
   periods.filter((p) => p < end.slice(0, 7) || end.endsWith(String(daysInMonth(p)))).forEach((p, k) => {
     const total = daily.filter((x) => x.date.startsWith(p)).reduce((s, x) => s + x.sales, 0);
-    const w = MENU_.map((m) => m[4] * Math.exp(m[5] * warm(p) * 1.2) * (m[2].includes('주말 종일') ? Math.exp(-0.45 * k) : 1) * (1 + 0.08 * gauss(r)));
+    const w = MENU_.map((m) => m[4] * Math.exp(m[5] * warm(p) * 1.2) * (m[2] === '떡볶이 세트' ? Math.exp(-0.35 * k) : 1)   /* '줄어든 상품' 예시 */ * (1 + 0.08 * gauss(r)));
     const W = w.reduce((s, x) => s + x, 0);
     MENU_.forEach((m, j) => {
       const amount = Math.round(total * w[j] / W / m[3]) * m[3];
