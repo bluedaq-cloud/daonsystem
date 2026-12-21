@@ -701,14 +701,14 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
       <label>문의 내용 <em>필수</em><textarea name="message" rows="5" maxlength="2000" required placeholder="매장 위치, 필요한 제품과 대수, 원하는 시기를 적어 주시면 더 빨리 답해 드릴 수 있습니다."></textarea></label>
       <div class="inq-row">
         <label>메일 주소 <em>필수</em><input name="email" type="email" maxlength="120" required autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
-        <label>연락처 <small>선택</small><input name="phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label>
+        <label>연락처 <em>필수</em><input name="phone" type="tel" maxlength="20" required autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label>
       </div>
       <div class="inq-hp" aria-hidden="true"><label>비워 두세요<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
       <label class="inq-agree"><input name="agree" type="checkbox" required><span>개인정보 수집·이용에 동의합니다. <em>필수</em></span></label>
       <details class="inq-priv"><summary>수집·이용 내용 보기</summary>
         <ul>
-          <li>꼭 받는 정보: 브랜드명·매장명, 문의 내용, 메일 주소</li>
-          <li>적어 주시면 받는 정보: 담당자·직책, 업종, 매장 수, 관심 분야, 연락처</li>
+          <li>꼭 받는 정보: 브랜드명·매장명, 문의 내용, 메일 주소, 연락처</li>
+          <li>적어 주시면 받는 정보: 담당자·직책, 업종, 매장 수, 관심 분야</li>
           <li>함께 전달되는 정보: 들어오신 길(광고·검색 등)과 처음 본 화면</li>
           <li>쓰는 곳: 문의 답변과 상담, 어떤 안내가 도움이 됐는지 확인</li>
           <li>보관 기간: 상담이 끝난 날부터 1년, 그 뒤 삭제 (요청하시면 바로 삭제)</li>
@@ -802,7 +802,7 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
   function bad(name,t){ var el=f.elements[name]; el.setAttribute('aria-invalid','true'); el.focus(); say(t); }
   f.addEventListener('input',function(e){ e.target.removeAttribute('aria-invalid'); if(!busy) say(''); });
   var CALL=' 급하시면 010-3350-2125로 전화해 주세요.';
-  var WHY={brand:'브랜드명이나 매장명을 적어 주세요.',who:'담당자·직책은 40자까지 적을 수 있습니다.',message:'문의 내용을 적어 주세요.',email:'메일 주소를 확인해 주세요. 예: name@example.com',phone:'연락처는 숫자와 - 만 적어 주세요.',agree:'개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.'};
+  var WHY={brand:'브랜드명이나 매장명을 적어 주세요.',who:'담당자·직책은 40자까지 적을 수 있습니다.',message:'문의 내용을 적어 주세요.',email:'메일 주소를 확인해 주세요. 예: name@example.com',phone:'연락처를 확인해 주세요. 예: 010-0000-0000',agree:'개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.'};
   f.addEventListener('submit',function(e){
     e.preventDefault(); if(busy) return;
     var d={}; ['brand','who','biz','stores','message','email','phone','website'].forEach(function(k){ d[k]=f.elements[k].value.trim(); }); d.agree=f.elements.agree.checked;
@@ -811,7 +811,7 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
     if(!d.brand) return bad('brand',WHY.brand);
     if(!d.message) return bad('message',WHY.message);
     if(!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(d.email)) return bad('email',WHY.email);
-    if(!/^[0-9+() -]{0,20}$/.test(d.phone)) return bad('phone',WHY.phone);
+    if(!/^[0-9+() -]{8,20}$/.test(d.phone)||d.phone.replace(/[^0-9]/g,'').length<8) return bad('phone',WHY.phone);
     if(!d.agree) return bad('agree',WHY.agree);
     busy=true; send.disabled=true; send.textContent='보내는 중…'; say('');
     var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000);
