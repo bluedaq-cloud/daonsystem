@@ -12,7 +12,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>브랜드앱 ROI 계산기 | 다온시스템</title>
-<meta name="description" content="배달앱 수수료와 다온시스템 브랜드앱 도입 비용을 비교해 월 절감액과 투자회수기간을 바로 계산해보세요.">
+<meta name="description" content="프랜차이즈 본사와 매장을 위한 브랜드앱 ROI 계산기. 매장 수와 배달매출을 넣으면 배달앱 수수료와 브랜드앱 비용을 비교해 월 절감액과 투자회수기간을 계산합니다.">
 <meta property="og:title" content="브랜드앱 ROI 계산기 | 다온시스템">
 <meta property="og:description" content="배달앱 수수료 대비 브랜드앱 도입 시 절감액과 회수기간을 확인해보세요.">
 <meta property="og:type" content="website">
@@ -68,7 +68,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .panel h3{color:var(--navy);font-size:1.05rem;margin-bottom:18px}
 
 .field{margin-bottom:20px}
-.field label{display:flex;justify-content:space-between;align-items:baseline;font-size:.88rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+.field label{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:.88rem;font-weight:700;color:var(--txt);margin-bottom:8px}
 .field label .hint{font-weight:500;color:var(--muted);font-size:.78rem}
 .field .input-row{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 14px;transition:border-color .2s ease}
 .field .input-row:focus-within{border-color:var(--orange)}
@@ -83,6 +83,33 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .field .unit{color:var(--sub);font-size:.9rem;font-weight:600;white-space:nowrap;padding-left:8px}
 .field input[type=range]{width:100%;accent-color:var(--orange);margin-top:6px}
 .field .range-val{font-size:.82rem;color:var(--sub);margin-top:4px;text-align:right}
+
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.quick button{font:inherit;font-size:.86rem;font-weight:700;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-height:42px;cursor:pointer;line-height:1.3}
+.quick button small{display:block;font-weight:500;font-size:.72rem;color:var(--sub)}
+.quick[data-for=deliveryFeeRate] button{flex:1 1 0;padding:9px 6px;white-space:nowrap}
+.quick button:hover{border-color:var(--orange)}
+.quick button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.quick button[aria-pressed=true] small{color:#C9D4E6}
+.quick button:focus-visible,.field input[type=range]:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.field .read{font-size:.82rem;color:var(--sub);margin-top:6px;text-align:right}
+.field .fixed{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.88rem;color:var(--sub)}
+.field .fixed b{color:var(--navy);white-space:nowrap}
+
+.scen{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:16px;color:#C9D4E6}
+.scen caption{text-align:left;font-size:.8rem;color:#B9C5DC;font-weight:600;padding-bottom:6px}
+.scen th,.scen td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.12);text-align:right;font-weight:600}
+.scen th:first-child{text-align:left}
+.scen thead th{font-size:.74rem;color:#AEBEDA}
+.scen td{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.warn-note{background:rgba(255,138,61,.16);border:1px solid rgba(255,138,61,.5);border-radius:12px;padding:12px 14px;font-size:.85rem;color:#FFE2CD;margin-bottom:14px}
+.peek{display:none}
+@media(max-width:899px){
+  .peek{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy);color:#C9D4E6;font-size:.84rem;font-weight:600;padding:12px 20px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(20,43,82,.22);transition:transform .25s ease}
+  .peek b{color:var(--orange2);font-size:1.08rem}
+  .peek.off{transform:translateY(110%)}
+}
+@media(prefers-reduced-motion:reduce){.peek{transition:none}}
 
 .result-panel{background:var(--navy);color:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column}
 .result-panel h3{color:#fff;font-size:1.05rem;margin-bottom:4px}
@@ -100,7 +127,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .breakdown{background:rgba(255,255,255,.05);border-radius:12px;padding:16px 18px;font-size:.85rem;color:#C9D4E6;margin-bottom:auto}
 .breakdown div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .breakdown div:last-child{border-bottom:0}
-.breakdown b{color:#fff}
+.breakdown div{gap:12px}
+.breakdown b{color:#fff;white-space:nowrap}
+@media(min-width:900px){.result-panel{align-self:start;position:sticky;top:76px}}
 
 .result-panel .btn{margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:28px;font-weight:700;font-size:.95rem;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
@@ -141,7 +170,7 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
   <div class="wrap">
     <div class="quote">BRAND APP ROI CALCULATOR</div>
     <h1>배달앱 수수료, 브랜드앱으로 바꾸면<br>얼마나 아낄 수 있을까요?</h1>
-    <p>지금 배달앱에 내고 있는 수수료와, 다온시스템 브랜드앱 도입 비용을 비교해서 월 절감액과 투자회수기간을 바로 계산해드립니다.</p>
+    <p>매장 수와 매장당 배달매출만 고르세요. 지금 배달앱에 내는 수수료와 브랜드앱 비용을 비교해, 본사와 가맹점 전체의 월 절감액과 투자회수기간을 계산해 드립니다.</p>
   </div>
 </div>
 
@@ -153,50 +182,74 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
         <h3>매장 정보를 입력하세요</h3>
 
         <div class="field">
-          <label>월 배달앱 매출 <span class="hint">배달앱을 통해 발생하는 월 평균 매출</span></label>
-          <div class="input-row">
-            <input type="number" id="deliverySales" value="10000000" min="0" step="100000" inputmode="numeric">
-            <span class="unit">원</span>
+          <label for="storeCount">매장 수 <span class="hint">가맹점과 직영점을 더한 수</span></label>
+          <div class="quick" data-for="storeCount" role="group" aria-label="매장 수 바로 고르기">
+            <button type="button" data-v="10">10개</button><button type="button" data-v="50">50개</button><button type="button" data-v="100">100개</button>
           </div>
-        </div>
-
-        <div class="field">
-          <label>배달앱 수수료율 <span class="hint">중개수수료+결제수수료 등 실제 부담 비율</span></label>
-          <input type="range" id="deliveryFeeRate" min="3" max="15" step="0.1" value="9.8">
-          <div class="range-val"><span id="deliveryFeeRateLabel">9.8</span>%</div>
-        </div>
-
-        <div class="field">
-          <label>브랜드앱 전환 예상 비율 <span class="hint">배달앱 주문 중 브랜드앱으로 옮겨올 것으로 예상하는 비중</span></label>
-          <input type="range" id="shiftRate" min="10" max="80" step="5" value="30">
-          <div class="range-val"><span id="shiftRateLabel">30</span>%</div>
-        </div>
-
-        <div class="field">
-          <label>매장 수 <span class="hint">유지보수비는 매장당 부과</span></label>
           <div class="input-row">
-            <input type="number" id="storeCount" value="1" min="1" step="1" inputmode="numeric">
+            <input type="number" id="storeCount" value="10" min="1" step="1" inputmode="numeric">
             <span class="unit">개</span>
           </div>
         </div>
 
-        <div class="field" style="margin-bottom:0">
-          <label>브랜드앱 초기 구축비 <span class="hint">브랜드사에 1회 청구 · ~1천만원(별도 협의)</span></label>
+        <div class="field">
+          <label for="deliverySales">매장당 월 배달앱 매출 <span class="hint">매장 한 곳의 월 평균</span></label>
           <div class="input-row">
-            <input type="number" id="setupCost" value="0" min="0" step="500000" inputmode="numeric">
+            <input type="number" id="deliverySales" value="10000000" min="0" step="100000" inputmode="numeric">
             <span class="unit">원</span>
           </div>
+          <div class="read" id="salesRead"></div>
+        </div>
+
+        <div class="field">
+          <label for="deliveryFeeRate">배달앱 중개수수료율 <span class="hint">배민 매출 구간별</span></label>
+          <div class="quick" data-for="deliveryFeeRate" role="group" aria-label="중개수수료율 바로 고르기">
+            <button type="button" data-v="7.8">7.8%<small>상위 35%</small></button><button type="button" data-v="6.8">6.8%<small>상위 35~80%</small></button><button type="button" data-v="2">2.0%<small>하위 20%</small></button>
+          </div>
+          <input type="range" id="deliveryFeeRate" min="2" max="15" step="0.1" value="7.8">
+          <div class="range-val"><span id="deliveryFeeRateLabel">7.8</span>%</div>
+        </div>
+
+        <div class="field">
+          <label for="payFeeRate">배달앱 결제수수료율 <span class="hint">3%는 어림값, 정산내역으로 확인</span></label>
+          <input type="range" id="payFeeRate" min="0" max="5" step="0.1" value="3">
+          <div class="range-val"><span id="payFeeRateLabel">3.0</span>%</div>
+        </div>
+
+        <div class="field">
+          <label>브랜드앱 결제수수료</label>
+          <div class="fixed"><span>카드결제 포함</span><b>2.7%</b></div>
+        </div>
+
+        <div class="field">
+          <label for="shiftRate">브랜드앱 전환 예상 비율 <span class="hint">옮겨올 배달주문 비중</span></label>
+          <div class="quick" data-for="shiftRate" role="group" aria-label="전환 비율 바로 고르기">
+            <button type="button" data-v="10">10%<small>보수</small></button><button type="button" data-v="30">30%<small>기준</small></button>
+          </div>
+          <input type="range" id="shiftRate" min="5" max="80" step="5" value="30">
+          <div class="range-val"><span id="shiftRateLabel">30</span>%</div>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label for="setupCost">브랜드앱 초기 구축비 <span class="hint">본사에 1회 청구 · 최대 약 1천만 원</span></label>
+          <div class="input-row">
+            <input type="number" id="setupCost" value="10000000" min="0" step="500000" inputmode="numeric">
+            <span class="unit">원</span>
+          </div>
+          <div class="read" id="setupRead"></div>
         </div>
       </div>
 
-      <div class="result-panel">
+      <div class="result-panel" id="result">
         <h3>계산 결과</h3>
-        <div class="sub">아래 결과는 입력값에 따라 실시간으로 바뀝니다</div>
+        <div class="sub" id="basis"></div>
 
         <div class="headline-stat">
-          <div class="label">월 순 절감액</div>
+          <div class="label" id="monthlyLabel">월 순 절감액 (전체 매장)</div>
           <div class="value"><span id="monthlySaving">0</span><small>원 / 월</small></div>
         </div>
+
+        <div class="warn-note" id="lossNote" hidden>이 조건에서는 브랜드앱 비용이 아끼는 수수료보다 큽니다. 전환 비율이나 매장당 배달매출이 더 커야 이익이 납니다.</div>
 
         <div class="mini-stats">
           <div class="mini-stat">
@@ -204,18 +257,28 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
             <div class="value"><span id="paybackMonths">-</span></div>
           </div>
           <div class="mini-stat">
-            <div class="label">1년 누적 절감액</div>
+            <div class="label">1년 누적 (구축비 뺀 값)</div>
             <div class="value"><span id="yearSaving">0</span>원</div>
           </div>
         </div>
 
+        <table class="scen">
+          <caption>전환 비율에 따라 이렇게 달라집니다</caption>
+          <thead><tr><th scope="col">시나리오</th><th scope="col">월 절감액</th><th scope="col">회수기간</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">보수 (10% 전환)</th><td id="s10m"></td><td id="s10p"></td></tr>
+            <tr><th scope="row">기준 (30% 전환)</th><td id="s30m"></td><td id="s30p"></td></tr>
+          </tbody>
+        </table>
+
         <div class="breakdown">
-          <div><span>배달앱에 내던 수수료(전환분)</span><b id="bdBefore">0원</b></div>
-          <div><span>브랜드앱 결제수수료(PG 2.7%)</span><b id="bdPg">0원</b></div>
-          <div><span>브랜드앱 월 유지보수비</span><b id="bdMaint">0원</b></div>
+          <div><span>브랜드앱으로 옮긴 매출</span><b id="bdShift">0원</b></div>
+          <div><span>아낀 배달앱 수수료(중개+결제)</span><b id="bdBefore">0원</b></div>
+          <div><span>브랜드앱 결제수수료(카드결제 포함 2.7%)</span><b id="bdPg">0원</b></div>
+          <div><span>브랜드앱 유지보수비(매장당 1만 원)</span><b id="bdMaint">0원</b></div>
         </div>
 
-        <a class="btn btn-o" href="index.html#contact"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>이 결과로 정확한 견적 상담받기</a>
+        <a class="btn btn-o" id="toInquiry" href="index.html#inquiry"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>이 결과로 견적 상담받기</a>
       </div>
 
     </div>
@@ -223,69 +286,100 @@ footer{background:#0E1F3D;color:var(--muted);font-size:.8rem;text-align:center;p
     <div class="assump">
       <h4>계산 기준</h4>
       <ul>
-        <li>브랜드앱 결제수수료(PG)는 2.7%, 매장당 월 유지보수비는 1만원으로 계산합니다 — 다온시스템 브랜드앱 기본 패키지 기준입니다.</li>
-        <li>배달앱 수수료율과 전환 비율은 예시로 조정 가능한 값입니다. 실제 이용 중인 배달앱 계약 조건에 맞춰 입력하시면 더 정확합니다.</li>
-        <li>초기 구축비는 브랜드사에 1회만 청구되며, 협의에 따라 최대 1천만원 선에서 조정될 수 있습니다. 정확한 금액은 상담을 통해 확인해드립니다.</li>
-        <li>알림톡·SMS 발송비, 본인인증비 등 부가 비용은 이 계산에 포함되어 있지 않습니다.</li>
+        <li>브랜드앱 결제수수료는 카드결제 포함 2.7%, 유지보수비는 매장당 월 1만 원으로 계산합니다.</li>
+        <li>배달앱 중개수수료 7.8%, 6.8%, 2.0%는 <a href="https://ceo.baemin.com/guide/12699" target="_blank" rel="noopener" style="text-decoration:underline">배달의민족 배민배달 요금 안내</a>(2026년 12월 확인)의 매출 구간별 요율입니다. 매장마다 구간이 다르니 실제 요율로 바꿔 넣으세요.</li>
+        <li>배달앱 결제수수료 3%는 어림값입니다. 배달앱 정산내역의 요율을 넣으면 더 정확합니다.</li>
+        <li><b>배달비는 계산에 넣지 않았습니다.</b> 브랜드앱 주문도 배달비가 들며, 배달대행 요금이 배달앱보다 비싸면 절감액이 줄어듭니다.</li>
+        <li>전환 비율은 가정입니다. 쿠폰·적립 등 앱으로 옮기게 하는 마케팅 비용, 알림톡·SMS 발송비, 본인인증비, 부가세는 넣지 않았습니다.</li>
+        <li>초기 구축비는 본사(브랜드사)에 1회만 청구되며 최대 1천만 원 선에서 협의합니다. 정확한 금액은 상담으로 확인해 드립니다.</li>
       </ul>
     </div>
   </div>
 </section>
 
+<a class="peek" id="peek" href="#result"><span id="peekLabel">월 순 절감액</span><b id="peekVal"></b></a>
+
 <footer>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415<br>© 2026 DAON SYSTEM. All rights reserved. · www.daonsysteminc.com</footer>
 
 <script>
-const fmt = n => Math.round(n).toLocaleString('ko-KR');
-
-const els = {
-  deliverySales: document.getElementById('deliverySales'),
-  deliveryFeeRate: document.getElementById('deliveryFeeRate'),
-  shiftRate: document.getElementById('shiftRate'),
-  storeCount: document.getElementById('storeCount'),
-  setupCost: document.getElementById('setupCost'),
+const $ = id => document.getElementById(id);
+const num = n => n.toLocaleString('ko-KR');
+const fmt = n => num(Math.round(n) || 0);
+// 읽기 쉬운 단위: 6990000 → '699만 원', 300000000 → '3억 원'
+const man = n => {
+  const m = Math.round(Math.abs(n) / 1e4), uk = Math.floor(m / 1e4), rest = m % 1e4;
+  return (n < 0 && m ? '-' : '') + (uk ? `${num(uk)}억${rest ? ` ${num(rest)}만` : ''}` : `${num(m)}만`) + ' 원';
 };
 
-const PG_RATE = 0.027;
+const IDS = ['storeCount', 'deliverySales', 'deliveryFeeRate', 'payFeeRate', 'shiftRate', 'setupCost'];
+const APP_RATE = 2.7;            // 브랜드앱 결제수수료(%), 카드결제 포함
 const MAINT_PER_STORE = 10000;
 
-function calc(){
-  const sales = Math.max(0, Number(els.deliverySales.value) || 0);
-  const feeRate = Math.max(0, Number(els.deliveryFeeRate.value) || 0) / 100;
-  const shift = Math.max(0, Number(els.shiftRate.value) || 0) / 100;
-  const stores = Math.max(1, Number(els.storeCount.value) || 1);
-  const setup = Math.max(0, Number(els.setupCost.value) || 0);
-
-  document.getElementById('deliveryFeeRateLabel').textContent = (feeRate*100).toFixed(1);
-  document.getElementById('shiftRateLabel').textContent = Math.round(shift*100);
-
-  const shiftedSales = sales * shift;
-  const beforeFee = shiftedSales * feeRate;
-  const pgFee = shiftedSales * PG_RATE;
+function roi({stores, sales, fee, pay, shift, setup}){
+  const shifted = sales * stores * shift / 100;
+  const before = shifted * (fee + pay) / 100;
+  const app = shifted * APP_RATE / 100;
   const maint = MAINT_PER_STORE * stores;
-
-  const monthlySaving = beforeFee - pgFee - maint;
-  const yearSaving = monthlySaving * 12 - setup;
-
-  document.getElementById('bdBefore').textContent = fmt(beforeFee) + '원';
-  document.getElementById('bdPg').textContent = fmt(pgFee) + '원';
-  document.getElementById('bdMaint').textContent = fmt(maint) + '원';
-
-  document.getElementById('monthlySaving').textContent = fmt(monthlySaving);
-  document.getElementById('yearSaving').textContent = fmt(yearSaving);
-
-  const paybackEl = document.getElementById('paybackMonths');
-  if(monthlySaving > 0 && setup > 0){
-    const months = setup / monthlySaving;
-    paybackEl.textContent = months < 1 ? '1개월 미만' : Math.ceil(months) + '개월';
-  }else if(setup <= 0){
-    paybackEl.textContent = '즉시';
-  }else{
-    paybackEl.textContent = '회수 어려움';
-  }
+  const monthly = Math.round(before - app - maint);
+  let payback;
+  if(monthly <= 0) payback = '회수 안 됨';
+  else if(setup <= 0) payback = '구축비 없음';
+  else payback = setup / monthly < 1 ? '1개월 미만' : Math.ceil(setup / monthly) + '개월';
+  return {shifted, before, app, maint, monthly, year: monthly * 12 - setup, payback};
 }
 
-Object.values(els).forEach(el => el.addEventListener('input', calc));
+function read(){
+  const v = id => Math.max(0, Number($(id).value) || 0);
+  return {stores: Math.max(1, Math.floor(v('storeCount'))), sales: v('deliverySales'), fee: v('deliveryFeeRate'), pay: v('payFeeRate'), shift: v('shiftRate'), setup: v('setupCost')};
+}
+
+function calc(){
+  const i = read(), o = roi(i);
+  $('deliveryFeeRateLabel').textContent = i.fee.toFixed(1);
+  $('payFeeRateLabel').textContent = i.pay.toFixed(1);
+  $('shiftRateLabel').textContent = i.shift;
+  $('salesRead').textContent = `매장당 ${man(i.sales)} · ${num(i.stores)}개 매장 합계 ${man(i.sales * i.stores)}`;
+  $('setupRead').textContent = man(i.setup);
+  $('basis').textContent = `${num(i.stores)}개 매장, 배달앱 매출의 ${i.shift}%를 브랜드앱으로 옮길 때`;
+
+  $('monthlyLabel').textContent = o.monthly < 0 ? '월 추가 비용 (전체 매장)' : '월 순 절감액 (전체 매장)';
+  $('monthlySaving').textContent = fmt(Math.abs(o.monthly));
+  $('paybackMonths').textContent = o.payback;
+  $('yearSaving').textContent = fmt(o.year);
+  $('lossNote').hidden = o.monthly > 0;
+
+  $('bdShift').textContent = fmt(o.shifted) + '원';
+  $('bdBefore').textContent = fmt(o.before) + '원';
+  $('bdPg').textContent = (o.app ? '-' : '') + fmt(o.app) + '원';
+  $('bdMaint').textContent = '-' + fmt(o.maint) + '원';
+
+  for(const s of [10, 30]){
+    const x = roi({...i, shift: s});
+    $(`s${s}m`).textContent = man(x.monthly); $(`s${s}p`).textContent = x.payback;
+  }
+  for(const g of document.querySelectorAll('.quick')) for(const b of g.children)
+    b.setAttribute('aria-pressed', String(Number(b.dataset.v) === Number($(g.dataset.for).value)));
+  $('peekLabel').textContent = o.monthly < 0 ? '월 추가 비용' : '월 순 절감액';
+  $('peekVal').textContent = man(Math.abs(o.monthly)) + ' ↓';
+}
+
+IDS.forEach(id => $(id).addEventListener('input', calc));
+document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => { $(b.parentNode.dataset.for).value = b.dataset.v; calc(); }));
 calc();
+
+// 상담 버튼: 계산 조건을 문의 폼에 미리 적어 준다 (이 브라우저 안에서만 넘기고, 문의 보내기를 눌러야 전달된다)
+$('toInquiry').addEventListener('click', () => {
+  const i = read(), o = roi(i);
+  try { sessionStorage.setItem('daon-inquiry', JSON.stringify({
+    title: `브랜드앱 견적 상담 (${num(i.stores)}개 매장)`,
+    message: ['[ROI 계산기 결과]', `매장 수: ${num(i.stores)}개`, `매장당 월 배달앱 매출: ${man(i.sales)}`,
+      `배달앱 수수료: 중개 ${i.fee.toFixed(1)}% + 결제 ${i.pay.toFixed(1)}%`, `브랜드앱 전환 비율: ${i.shift}%`, `초기 구축비: ${man(i.setup)}`,
+      `월 ${o.monthly < 0 ? '추가 비용' : '순 절감액'}: ${man(Math.abs(o.monthly))} / 회수기간: ${o.payback}`, '', '브랜드명과 궁금한 점: '].join('\n'),
+  })); } catch(e) {}
+});
+
+// 휴대폰: 결과가 화면에 들어오면 아래 요약 줄을 감춘다
+if('IntersectionObserver' in window) new IntersectionObserver(es => $('peek').classList.toggle('off', es[0].isIntersecting || es[0].boundingClientRect.top < 0)).observe($('result'));
 </script>
 <!-- 네이버 애널리틱스 -->
 <script src="assets/notrack.js"></script>

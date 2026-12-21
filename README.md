@@ -78,5 +78,5 @@ DNS 반영 후 Settings → Pages 에서 **Enforce HTTPS** 체크박스를 켭�
 
 ## 문의 안내
 
-- 사이트의 "전화 상담", "이메일" 버튼은 각각 `tel:010-3350-2125`, `mailto:bluedaq@gmail.com` 링크로 연결되어 있습니다.
+- 사이트의 "전화 상담", "이메일" 버튼은 각각 `tel:010-3350-2125`, `mailto:daonsysteminc@gmail.com` 링크로 연결되어 있습니다.
 - 나중에 문의 폼(이름·연락처 입력)이 필요하면 Formspree 같은 무료 서비스로 추가할 수 있습니다.

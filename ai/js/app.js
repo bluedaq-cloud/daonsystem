@@ -656,3 +656,12 @@ for (const id of ['#mkt-back', '#mkt-back2']) $(id)?.addEventListener('click', (
 
 // 시작
 if (current()) openHome(); else show('login');
+// 홈페이지·광고 페이지에서 바로 여는 가상 매장: #demo-food, #demo-retail, 뒤에 -margin(남는 돈)·-mkt(홍보)
+function openDemoLink() {
+  const m = /^#demo-(food|retail)(-margin|-mkt)?$/.exec(location.hash);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);   // 새로고침하면 첫 화면으로
+  document.querySelector(`input[name=demo-type][value=${m[1]}]`).checked = true;
+  $(`#demo${m[2] || ''}`).click();
+}
+addEventListener('hashchange', openDemoLink); openDemoLink();
