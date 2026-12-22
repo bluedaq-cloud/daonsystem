@@ -104,7 +104,7 @@
     fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d),signal:ctl.signal})
       .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok&&j.ok===true,err:j.error}; }); })
       .then(function(r){
-        if(r.ok){ f.reset(); topic=f.dataset.topic||''; put=''; say('문의가 접수되었습니다. 확인하고 연락드리겠습니다.',true); }
+        if(r.ok){ if(window.daonTrack) daonTrack('generate_lead',{interest:d.interest.join(', ')||'선택 안 함',biz:d.biz||'선택 안 함'}); f.reset(); topic=f.dataset.topic||''; put=''; say('문의가 접수되었습니다. 확인하고 연락드리겠습니다.',true); }
         else if(WHY[r.err]) bad(r.err,WHY[r.err]);
         else say('문의를 보내지 못했습니다. 적으신 내용은 그대로 있습니다.'+CALL);
       })
