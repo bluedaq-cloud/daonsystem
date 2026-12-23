@@ -184,11 +184,14 @@ section.tools{padding:30px 0 34px;background:#fff;border-bottom:1px solid var(--
 .partner img{height:20px;width:auto}
 
 /* about */
-.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}
-@media(min-width:720px){.facts{grid-template-columns:repeat(3,1fr)}}
-.fact{background:var(--bg);border-radius:14px;padding:16px}
-.fact b{display:block;color:var(--orange);font-size:.78rem;letter-spacing:.06em;margin-bottom:4px}
-.fact span{color:var(--navy);font-weight:700;font-size:.95rem}
+.prvideo{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--navy);box-shadow:0 18px 44px rgba(20,43,82,.18)}
+.prvideo a{display:block;height:100%}
+.prvideo img,.prvideo iframe{display:block;width:100%;height:100%;object-fit:cover;border:0}
+.prvideo .play{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:10px;white-space:nowrap;background:var(--orange);color:#fff;font-weight:800;font-size:clamp(.95rem,2.4vw,1.25rem);padding:.8em 1.5em;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35);transition:background .2s}
+.prvideo .play svg{width:1.3em;height:1.3em}
+.prvideo .play small{font-weight:600;font-size:.8em}
+.prvideo a:hover .play{background:var(--orange2)}
+.prvideo a:focus-visible{outline:4px solid var(--orange);outline-offset:-4px}
 
 /* why cards */
 .grid2{display:grid;grid-template-columns:1fr;gap:14px}
@@ -481,20 +484,15 @@ section.tracks{padding:44px 0 20px}
   </div>
 </div>
 
-<section id="about">
+<section id="about" aria-label="다온시스템 홍보영상">
   <div class="wrap">
-    <div class="eyebrow">01 COMPANY</div>
-    <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
-      <div style="flex:1 1 380px" class="reveal">
-        <h2>매장의 운영을 설계하는 회사, 다온시스템</h2>
-        <p class="lead">다온시스템은 외식·무인매장 통합솔루션 전문기업 비버웍스(BeaverWorks)의 공식 파트너로서 스마트매장 통합 솔루션을 공급하는 B2B 전문기업입니다. 여기에 브랜드 사업자를 위한 자체 주문·멤버십 앱(브랜드앱) 구축 컨설팅으로 매장의 디지털 전환부터 단골 고객 관리까지 함께 설계합니다. 나아가 키오스크·POS·테이블오더·결제 등 매장 운영 솔루션을 기반으로, 고객의 운영환경에 최적화된 매장 자동화 및 무인화 솔루션을 제공합니다.</p>
-      </div>
-      <img src="assets/logo.png" alt="다온시스템 DAON SYSTEM" class="reveal" style="flex:0 0 auto;width:210px;margin:4px auto 0;border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff">
-    </div>
-    <div class="facts reveal-stagger">
-      <div class="fact r-item"><b>회사명</b><span>다온시스템 (DAON SYSTEM)</span></div>
-      <div class="fact r-item"><b>사업분야</b><span>스마트매장 통합솔루션 · 브랜드앱 구축 컨설팅</span></div>
-      <div class="fact r-item"><b>파트너</b><span>비버매장연구소 · 오더퀸</span></div>
+    <div class="eyebrow">01 COMPANY PR</div>
+    <!-- 재생을 누르기 전에는 유튜브를 불러오지 않는다 -->
+    <div class="prvideo" id="prVideo">
+      <a href="https://youtu.be/RNLnyVtpL3A" target="_blank" rel="noopener" aria-label="다온시스템 홍보영상 재생 (55초)">
+        <img src="assets/pr-video-poster.jpg" width="1280" height="720" alt="매장의 운영을 설계합니다 — 다온시스템 홍보영상" loading="lazy">
+        <span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>홍보영상 보기 <small>55초</small></span>
+      </a>
     </div>
   </div>
 </section>
@@ -862,6 +860,26 @@ function closeMenu(){document.querySelector('.m-menu').classList.remove('open')}
 </script>
 <script src="assets/source.js?v=20261221c"></script>
 <script src="assets/track.js?v=20261222"></script>
+<!-- 홍보영상: 누르면 그 자리에서 재생하고, 재생을 눌렀다는 것만 센다 (video_play) -->
+<script>
+(function(){
+  var box=document.getElementById('prVideo'),link=box&&box.querySelector('a');
+  if(!link) return;
+  link.addEventListener('click',function(e){
+    if(e.ctrlKey||e.metaKey||e.shiftKey) return;
+    e.preventDefault();
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/RNLnyVtpL3A?autoplay=1&playsinline=1&rel=0';
+    f.title='다온시스템 홍보영상';
+    f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.referrerPolicy='strict-origin-when-cross-origin';
+    f.allowFullscreen=true;
+    box.replaceChild(f,link);
+    f.focus();
+    if(window.daonTrack) window.daonTrack('video_play',{video:'pr55'});
+  });
+})();
+</script>
 <!-- 문의하기: 입력한 내용은 문의 전용 서버를 거쳐 담당자 메일로만 간다 -->
 <script src="assets/inquiry.js?v=20261222"></script>
 <!-- 네이버 애널리틱스 -->
