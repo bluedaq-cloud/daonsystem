@@ -74,39 +74,40 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .hero .quote{color:var(--orange2);font-weight:800;font-size:.95rem;margin-bottom:14px;letter-spacing:.02em}
 .hero h1{font-size:clamp(1.7rem,5.5vw,2.6rem);font-weight:900;line-height:1.35;margin-bottom:16px;letter-spacing:-.02em}
 .hero p{color:#C9D4E6;font-size:1rem;max-width:560px;margin-bottom:28px}
-.hero p.gain{color:#fff;font-size:clamp(1.05rem,2.6vw,1.2rem);font-weight:700;line-height:1.55;margin-bottom:10px}
-.hero .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.hero p.gain{max-width:680px;color:#fff;font-size:clamp(1.05rem,2.6vw,1.2rem);font-weight:700;line-height:1.55;margin-bottom:10px}
+.hero .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:28px;font-weight:700;font-size:.95rem;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
 .btn-o{background:var(--orange);color:#fff;box-shadow:0 10px 24px rgba(255,107,0,.35)}
 .btn-o:hover{background:var(--orange2);transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,107,0,.45)}
 .btn-w{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .btn-w:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
-.hero-img{margin:0 auto;max-width:860px;padding:0 10px}
-.hero-img img{filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
-/* ===== hero motion (2026-12) ===== */
-.hero-stage{position:relative;max-width:860px;margin:0 auto;padding:20px 10px 0}
-.hero-stage .hero-img{position:relative;z-index:2;padding:0;animation:heroFloat 6s ease-in-out infinite}
-.orbit{position:absolute;left:50%;top:52%;border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%)}
-.orbit i{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.16);animation:spin 60s linear infinite}
-.orbit i::after{content:'';position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--orange2);box-shadow:0 0 12px 3px rgba(255,138,61,.7)}
-.orbit.o1{width:560px;height:560px}
-.orbit.o2{width:780px;height:780px}.orbit.o2 i{animation-duration:90s;animation-direction:reverse;border-style:solid;border-color:rgba(255,255,255,.08)}
-.orbit.o2 i::after{background:#9EC2FF;box-shadow:0 0 12px 3px rgba(158,194,255,.6)}
-.orbit.o3{width:1000px;height:1000px}.orbit.o3 i{animation-duration:140s;border-color:rgba(255,255,255,.06)}.orbit.o3 i::after{display:none}
-.hero-glow{position:absolute;left:50%;top:55%;width:70%;height:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,170,255,.28),transparent 70%);filter:blur(30px);z-index:1;animation:glow 5s ease-in-out infinite;pointer-events:none}
-.chip{position:absolute;z-index:3;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.18);animation:chipFloat 5s ease-in-out infinite}
-.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--orange2);position:relative}
-.chip .dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--orange2);animation:ping 1.8s ease-out infinite}
-.chip.c1{left:-4%;top:46%;animation-delay:-1s}
-.chip.c2{right:-4%;top:40%;animation-delay:-2.5s}
-.chip.c3{left:16%;bottom:2%;animation-delay:-3.5s}
-.chip.c4{right:14%;bottom:-2%;animation-delay:-.5s}
-.chip.c2 .dot,.chip.c4 .dot{background:#9EC2FF}.chip.c2 .dot::after,.chip.c4 .dot::after{border-color:#9EC2FF}
+/* 첫 화면 홍보이미지: 무인매장, 브랜드앱 */
+.promo{display:grid;gap:14px;padding-bottom:44px;animation:heroUp 1.1s .45s cubic-bezier(.22,1,.36,1) both}
+.pm{position:relative;display:block;height:330px;border-radius:22px;overflow:hidden;transition:transform .3s ease}
+.pm:hover{transform:translateY(-4px)}
+.pm-un{background:#DCE8FB;color:var(--navy)}
+.pm-app{background:#FFD9BF;color:var(--navy)}
+.pm-t{position:absolute;z-index:2;left:22px;top:24px;bottom:22px;width:54%;display:flex;flex-direction:column}
+.pm-t small{font-size:.9rem;font-weight:800;color:#B84300}
+.pm-un .pm-t small{color:#1D4FA8}
+.pm-t b{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:900;line-height:1.28;letter-spacing:-.03em;margin:4px 0 10px}
+.pm-t i{font-style:normal;font-size:.9rem;line-height:1.5;max-width:11.5em}
+.pm-t strong{margin-top:auto;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:900;line-height:1.3;letter-spacing:-.02em}
+.pm-t em{font-style:normal;font-size:.8rem;color:#44546C}
+.pm-i img{position:absolute;filter:drop-shadow(0 12px 18px rgba(20,43,82,.28))}
+.pm-un img:nth-child(1){width:128px;height:auto;right:20px;top:30px}
+.pm-un img:nth-child(2){display:none}
+.pm-app img:nth-child(1){display:none}
+.pm-app img:nth-child(2){width:140px;height:auto;right:16px;top:44px}
+@media(max-width:420px){.pm-t{left:18px;width:51%}.pm-un img:nth-child(1){width:112px;right:14px;top:44px}.pm-app img:nth-child(2){width:128px;right:12px;top:58px}}
+@media(min-width:560px){.pm-un img:nth-child(2){display:block;width:104px;height:auto;right:168px;top:42px}.pm-app img:nth-child(1){display:block;width:140px;height:auto;right:130px;top:96px}}
+@media(min-width:820px){.promo{grid-template-columns:1fr 1fr;gap:18px}.pm{height:400px}.pm-t{left:28px;top:30px;bottom:26px;width:50%}
+ .pm-un img:nth-child(1){width:150px;right:22px;top:36px}.pm-un img:nth-child(2){display:none}.pm-app img:nth-child(2){width:170px;right:20px;top:44px}.pm-app img:nth-child(1){display:none}}
+@media(min-width:1040px){.pm-un img:nth-child(2){display:block;width:114px;right:176px;top:62px}.pm-app img:nth-child(1){display:block;width:140px;right:138px;top:150px}.pm-app img:nth-child(2){width:164px}.pm-t{width:46%}}
 .hero::before{animation:drift 14s ease-in-out infinite alternate}
 .hero::after{animation:drift 18s ease-in-out infinite alternate-reverse}
 .hero .quote,.hero h1,.hero p,.hero .btns{animation:heroUp .9s cubic-bezier(.22,1,.36,1) both}
 .hero h1{animation-delay:.12s}.hero p{animation-delay:.24s}.hero .btns{animation-delay:.36s}
-.hero-stage{animation:heroUp 1.1s .45s cubic-bezier(.22,1,.36,1) both}
 .btn-o{position:relative;overflow:hidden}
 .btn-o::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
 .btn svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
@@ -124,11 +125,6 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .tool-card:hover .tool-body em{transform:translateX(6px)}
 .tile .ic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 .tile:hover .ic{transform:scale(1.12) rotate(-8deg)}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes glow{0%,100%{opacity:.7}50%{opacity:1}}
-@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 @keyframes drift{from{transform:translate(0,0)}to{transform:translate(-60px,40px)}}
 @keyframes heroUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
@@ -136,13 +132,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 @keyframes icRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.45);opacity:0}}
 @keyframes icBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes icTwinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(8deg)}}
-@media(max-width:760px){
-  .orbit.o1{width:360px;height:360px}.orbit.o2{width:520px;height:520px}.orbit.o3{display:none}
-  .chip{font-size:.68rem;padding:6px 10px;gap:5px}
-  .hero-stage{padding-top:46px}.chip.c1{left:6px;top:4px}.chip.c2{right:6px;top:4px}.chip.c3,.chip.c4{display:none}
-}
 @media(prefers-reduced-motion:reduce){
-  .hero *,.hero::before,.hero::after,.btn-o::after,.cta-mini,.tool-ic::after,.tool-ic svg,.orbit i,.chip .dot::after{animation:none!important}
+  .hero *,.hero::before,.hero::after,.btn-o::after,.cta-mini,.tool-ic::after,.tool-ic svg,.promo{animation:none!important}
 }
 
 /* stats strip */
@@ -418,23 +409,23 @@ section.tracks{padding:44px 0 20px}
 
 <div class="hero" id="top">
   <div class="wrap">
-    <div class="quote">“ 매장의 운영을 설계합니다 ”</div>
-    <h1>외식·무인 프랜차이즈<br>통합솔루션 · 브랜드앱 파트너</h1>
-    <p class="gain">가맹점의 주문·결제부터 본사의 매출 관리까지, 하나의 시스템으로 연결합니다.</p>
-    <p>POS·키오스크·테이블오더·무인 셀프계산대부터 우리 브랜드 앱까지. 설치와 AS는 비버웍스 전국 설치망과 연계하고, 도입한 뒤에도 전담자가 함께합니다.</p>
+    <div class="quote">비버웍스 공식 파트너 다온시스템</div>
+    <h1>매장에 남는 돈을<br>늘리는 두 가지 방법</h1>
+    <p class="gain">무인 셀프계산대로 매장 일손을 덜고, 브랜드앱으로 배달앱 수수료를 줄입니다.</p>
+    <p>비버웍스·오더퀸 영업본부장 출신 대표가 직접 상담하고, 설치와 AS는 비버웍스가 맡습니다. POS·키오스크·테이블오더 같은 외식 솔루션도 함께 상담해 드립니다.</p>
     <div class="btns">
-      <a class="btn btn-o" href="#inquiry" data-topic="프랜차이즈 본사 도입 상담" data-message="지금 쓰는 POS: \n궁금한 점: "><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>프랜차이즈 본사 도입 상담</a>
-      <a class="btn btn-w" href="#lineup"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>솔루션 둘러보기</a>
+      <a class="btn btn-o" href="#inquiry" data-topic="무인매장 도입 상담" data-biz="무인 매장" data-interest="무인 매장" data-message="파는 상품: \n궁금한 점: ">무인매장 상담하기</a>
+      <a class="btn btn-w" href="#inquiry" data-topic="브랜드앱 구축 상담" data-interest="브랜드앱" data-message="브랜드 이름: \n가맹점 수: \n지금 쓰는 POS: ">브랜드앱 상담하기</a>
     </div>
-    <p class="one">매장 한 곳도 환영합니다. <a href="#inquiry" data-topic="매장 도입 상담">매장 상담하기</a></p>
-    <div class="hero-stage">
-      <span class="orbit o1" aria-hidden="true"><i></i></span><span class="orbit o2" aria-hidden="true"><i></i></span><span class="orbit o3" aria-hidden="true"><i></i></span>
-      <span class="hero-glow" aria-hidden="true"></span>
-      <div class="hero-img"><img src="assets/hero3.png" alt="다온시스템 스마트매장 통합솔루션 제품군"></div>
-      <span class="chip c1" aria-hidden="true"><span class="dot"></span>주문 · 결제 연동</span>
-      <span class="chip c2" aria-hidden="true"><span class="dot"></span>AI 매출 리포트</span>
-      <span class="chip c3" aria-hidden="true"><span class="dot"></span>무인 운영</span>
-      <span class="chip c4" aria-hidden="true"><span class="dot"></span>브랜드앱 · CRM</span>
+    <div class="promo">
+      <a class="pm pm-un" href="#unmanned">
+        <span class="pm-t"><small>무인매장</small><b>계산은<br>손님이 직접</b><i>아이스크림·문구·반찬·정육 매장의 셀프계산대</i><strong>월 3만 원~</strong><em>카드 키오스크 렌탈, 대당 VAT 별도</em></span>
+        <span class="pm-i"><img src="assets/kiosk-rental.webp" alt="비버 안드로이드 카드 키오스크" width="331" height="740"><img src="assets/promo/selfcheckout.webp" alt="바코드 스캐너가 달린 카드전용 셀프계산대" width="220" height="590"></span>
+      </a>
+      <a class="pm pm-app" href="#brandapp">
+        <span class="pm-t"><small>브랜드앱</small><b>배달앱 손님을<br>우리 단골로</b><i>주문부터 포인트·쿠폰까지 우리 브랜드 이름으로</i><strong>쓰던 POS 그대로</strong><em>다른 회사 POS와도 연동</em></span>
+        <span class="pm-i"><img src="assets/promo/app-map.webp" alt="브랜드앱의 가까운 매장 찾기 화면" width="380" height="782"><img src="assets/promo/app-pay.webp" alt="브랜드앱의 포인트와 간편결제 화면" width="380" height="782"></span>
+      </a>
     </div>
   </div>
   <div class="stats reveal-stagger">
