@@ -105,13 +105,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 @media(min-width:820px){.promo{grid-template-columns:1fr 1fr;gap:18px}.pm{height:400px}.pm-t{left:28px;top:30px;bottom:26px;width:50%}
  .pm-un .dev:nth-child(1){width:150px;right:22px;top:36px}.pm-un .dev:nth-child(2){display:none}.pm-app .dev:nth-child(2){width:156px;right:20px;top:32px}.pm-app .dev:nth-child(1){display:none}}
 @media(min-width:1040px){.pm-un .dev:nth-child(2){display:block;width:114px;right:176px;top:62px}.pm-app .dev:nth-child(1){display:block;width:140px;right:138px;top:150px}.pm-app .dev:nth-child(2){width:160px;top:30px}.pm-t{width:46%}}
-/* 홍보이미지 움직임: 11초 반복. 키오스크 화면 2장과 앱 화면 3장이 차례로 넘어가고, 키오스크는 스캔·카드·영수증, 브랜드앱은 결제 터치·주문 완료가 이어진다 */
+/* 홍보이미지 움직임: 11초 반복. 키오스크 화면 3장과 앱 화면 3장이 차례로 넘어가고, 키오스크는 스캔·카드·영수증, 브랜드앱은 결제 터치·주문 완료가 이어진다 */
 .scr{display:block;overflow:hidden}
 .pm-un .scr{position:absolute;left:8.6%;top:2.97%;width:83%;height:63.6%;clip-path:polygon(1.3% 0,98.9% 0,100% 100%,0 100%)}
 .trk{display:flex;width:400%;height:100%;animation:pmSlide 11s cubic-bezier(.6,0,.2,1) infinite}
 .trk img{width:25%;height:100%;flex:none}
-.pm-un .trk{width:300%;animation-name:pmSlide2}
-.pm-un .trk img{width:33.3334%}
 .ph{position:relative;display:block;padding:3.4%;background:#3B3F4A;border-radius:14%/6.5%;box-shadow:0 12px 24px rgba(20,43,82,.32)}
 .ph::after{content:'';position:absolute;left:26%;top:0;width:48%;height:3.8%;background:#3B3F4A;border-radius:0 0 9px 9px}
 .ph .scr{border-radius:11%/5%;aspect-ratio:403/915}
@@ -129,13 +127,12 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .tap{left:52%;top:92%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,107,0,.5);border:2px solid #fff;opacity:0;animation:pmTap 11s ease-out infinite}
 .pm-app .dev{animation:pmFloat 6s ease-in-out infinite}
 .pm-app .dev:nth-child(1){animation-delay:-3.2s}
-@keyframes pmScan{0%,28%{opacity:0}30%{opacity:1}33%{opacity:.2}36%{opacity:1}39%{opacity:.2}42%{opacity:1}46%,100%{opacity:0}}
+@keyframes pmScan{0%,38%{opacity:0}40%{opacity:1}43%{opacity:.2}46%{opacity:1}49%{opacity:.2}52%{opacity:1}56%,100%{opacity:0}}
 @keyframes pmCard{0%,64%{opacity:0;transform:translateY(70%)}67%{opacity:1;transform:translateY(38%)}70%,75%{opacity:1;transform:translateY(-34%)}79%,100%{opacity:0;transform:translateY(20%)}}
 @keyframes pmReceipt{0%,76%{transform:translateY(-101%);opacity:1}80%{transform:translateY(-55%)}85%{transform:translateY(0)}88%,95%{transform:scale(1.28);opacity:1}98%{transform:scale(1.28);opacity:0}99%,100%{transform:translateY(-101%);opacity:0}}
 @keyframes pmPop{0%,73%{opacity:0;transform:translateY(10px) scale(.85)}76%,93%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-6px) scale(.96)}}
 @keyframes pmTap{0%,66%{opacity:0;transform:scale(1.5)}69%{opacity:1;transform:scale(.8)}74%,100%{opacity:0;transform:scale(1.8)}}
 @keyframes pmSlide{0%,26%{transform:none}31%,58%{transform:translateX(-25%)}63%,95%{transform:translateX(-50%)}100%{transform:translateX(-75%)}}
-@keyframes pmSlide2{0%,48%{transform:none}54%,95%{transform:translateX(-33.3333%)}100%{transform:translateX(-66.6667%)}}
 @keyframes pmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .hero::before{animation:drift 14s ease-in-out infinite alternate}
 .hero::after{animation:drift 18s ease-in-out infinite alternate-reverse}
@@ -453,7 +450,7 @@ section.tracks{padding:44px 0 20px}
     <div class="promo">
       <a class="pm pm-un" href="#unmanned">
         <span class="pm-t"><small>무인매장</small><b>계산은<br>손님이 직접</b><i>아이스크림·문구·반찬·정육 매장의 셀프계산대</i><strong>월 3만 원~</strong><em>카드 키오스크 렌탈, 대당 VAT 별도</em></span>
-        <span class="pm-i"><span class="dev"><img src="assets/promo/kiosk-scan.webp" alt="고성능 바코드 스캐너를 단 안드로이드 카드 키오스크" width="331" height="740"><span class="scr"><span class="trk"><img src="assets/promo/un-screen1.webp" alt="무인매장 키오스크 첫 화면" width="440" height="752"><img src="assets/promo/un-screen2.webp" alt="결제수단 선택 화면" width="440" height="752"><img src="assets/promo/un-screen1.webp" alt="" width="440" height="752"></span></span><span aria-hidden="true"><i class="scan"></i><span class="slot"><i></i></span><span class="cardin"><i></i></span><span class="pop">결제 완료</span></span></span><span class="dev"><img src="assets/promo/selfcheckout.webp" alt="바코드 스캐너가 달린 카드전용 셀프계산대" width="220" height="590"></span></span>
+        <span class="pm-i"><span class="dev"><img src="assets/promo/kiosk-scan.webp" alt="고성능 바코드 스캐너를 단 안드로이드 카드 키오스크" width="331" height="740"><span class="scr"><span class="trk"><img src="assets/promo/un-screen1.webp" alt="무인매장 키오스크 첫 화면" width="440" height="752"><img src="assets/promo/un-screen2.webp" alt="상품 바코드 스캔 화면" width="440" height="752"><img src="assets/promo/un-screen3.webp" alt="결제수단 선택 화면" width="440" height="752"><img src="assets/promo/un-screen1.webp" alt="" width="440" height="752"></span></span><span aria-hidden="true"><i class="scan"></i><span class="slot"><i></i></span><span class="cardin"><i></i></span><span class="pop">결제 완료</span></span></span><span class="dev"><img src="assets/promo/selfcheckout.webp" alt="바코드 스캐너가 달린 카드전용 셀프계산대" width="220" height="590"></span></span>
       </a>
       <a class="pm pm-app" href="#brandapp">
         <span class="pm-t"><small>브랜드앱</small><b>배달앱 손님을<br>우리 단골로</b><i>주문부터 포인트·쿠폰까지 우리 브랜드 이름으로</i><strong>쓰던 POS 그대로</strong><em>다른 회사 POS와도 연동</em></span>
