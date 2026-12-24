@@ -95,36 +95,47 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .pm-t strong{margin-top:auto;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:900;line-height:1.3;letter-spacing:-.02em}
 .pm-t em{font-style:normal;font-size:.8rem;color:#44546C}
 .dev{position:absolute}
-.dev img{width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(20,43,82,.28))}
+.dev>img{width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(20,43,82,.28))}
 .pm-un .dev:nth-child(1){width:128px;right:20px;top:30px}
 .pm-un .dev:nth-child(2){display:none}
 .pm-app .dev:nth-child(1){display:none}
-.pm-app .dev:nth-child(2){width:140px;right:16px;top:44px}
-@media(max-width:420px){.pm-t{left:18px;width:51%}.pm-un .dev:nth-child(1){width:112px;right:14px;top:44px}.pm-app .dev:nth-child(2){width:128px;right:12px;top:58px}}
+.pm-app .dev:nth-child(2){width:130px;right:16px;top:28px}
+@media(max-width:420px){.pm-t{left:18px;width:51%}.pm-un .dev:nth-child(1){width:112px;right:14px;top:44px}.pm-app .dev:nth-child(2){width:124px;right:12px;top:42px}}
 @media(min-width:560px){.pm-un .dev:nth-child(2){display:block;width:104px;right:168px;top:42px}.pm-app .dev:nth-child(1){display:block;width:140px;right:130px;top:96px}}
 @media(min-width:820px){.promo{grid-template-columns:1fr 1fr;gap:18px}.pm{height:400px}.pm-t{left:28px;top:30px;bottom:26px;width:50%}
- .pm-un .dev:nth-child(1){width:150px;right:22px;top:36px}.pm-un .dev:nth-child(2){display:none}.pm-app .dev:nth-child(2){width:170px;right:20px;top:44px}.pm-app .dev:nth-child(1){display:none}}
-@media(min-width:1040px){.pm-un .dev:nth-child(2){display:block;width:114px;right:176px;top:62px}.pm-app .dev:nth-child(1){display:block;width:140px;right:138px;top:150px}.pm-app .dev:nth-child(2){width:164px}.pm-t{width:46%}}
-/* 홍보이미지 움직임: 키오스크(스캔, 카드, 영수증) 6.5초 반복, 브랜드앱(결제 터치, 주문 완료) 6.5초 반복 */
+ .pm-un .dev:nth-child(1){width:150px;right:22px;top:36px}.pm-un .dev:nth-child(2){display:none}.pm-app .dev:nth-child(2){width:156px;right:20px;top:32px}.pm-app .dev:nth-child(1){display:none}}
+@media(min-width:1040px){.pm-un .dev:nth-child(2){display:block;width:114px;right:176px;top:62px}.pm-app .dev:nth-child(1){display:block;width:140px;right:138px;top:150px}.pm-app .dev:nth-child(2){width:160px;top:30px}.pm-t{width:46%}}
+/* 홍보이미지 움직임: 11초 반복. 키오스크 화면 2장과 앱 화면 3장이 차례로 넘어가고, 키오스크는 스캔·카드·영수증, 브랜드앱은 결제 터치·주문 완료가 이어진다 */
+.scr{display:block;overflow:hidden}
+.pm-un .scr{position:absolute;left:8.6%;top:2.97%;width:83%;height:63.6%;clip-path:polygon(1.3% 0,98.9% 0,100% 100%,0 100%)}
+.trk{display:flex;width:400%;height:100%;animation:pmSlide 11s cubic-bezier(.6,0,.2,1) infinite}
+.trk img{width:25%;height:100%;flex:none}
+.pm-un .trk{width:300%;animation-name:pmSlide2}
+.pm-un .trk img{width:33.3334%}
+.ph{position:relative;display:block;padding:3.4%;background:#3B3F4A;border-radius:14%/6.5%;box-shadow:0 12px 24px rgba(20,43,82,.32)}
+.ph::after{content:'';position:absolute;left:26%;top:0;width:48%;height:3.8%;background:#3B3F4A;border-radius:0 0 9px 9px}
+.ph .scr{border-radius:11%/5%;aspect-ratio:403/915}
 .dev .scan,.dev .slot,.dev .cardin,.dev .tap,.dev .pop{position:absolute;pointer-events:none}
-.scan{left:62%;top:73.6%;width:21%;height:6%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,60,40,.85),rgba(255,60,40,0) 70%);opacity:0;animation:pmScan 6.5s linear infinite}
+.scan{left:58%;top:70.6%;width:29%;height:12.4%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,70,50,.8),rgba(255,60,40,0) 70%);opacity:0;animation:pmScan 11s linear infinite}
 .slot{z-index:2;left:10.3%;top:78.6%;width:25%;height:25%;clip-path:inset(0 -40px -60px -40px);filter:drop-shadow(0 3px 5px rgba(20,43,82,.45))}
-.slot i{display:block;height:92%;padding:16% 12% 0;transform-origin:50% 0;clip-path:polygon(0 0,100% 0,100% 96%,90% 100%,80% 96%,70% 100%,60% 96%,50% 100%,40% 96%,30% 100%,20% 96%,10% 100%,0 96%);background:linear-gradient(#142B52,#142B52) 50% 10%/56% 5% no-repeat,repeating-linear-gradient(#9AA8BD 0 1.5px,transparent 1.5px 7px) 50% 48%/72% 46% no-repeat,linear-gradient(#FF6B00,#FF6B00) 50% 84%/72% 6% no-repeat,#FFFDF6;transform:translateY(-101%);animation:pmReceipt 6.5s cubic-bezier(.3,.7,.3,1) infinite}
+.slot i{display:block;height:92%;padding:16% 12% 0;transform-origin:50% 0;clip-path:polygon(0 0,100% 0,100% 96%,90% 100%,80% 96%,70% 100%,60% 96%,50% 100%,40% 96%,30% 100%,20% 96%,10% 100%,0 96%);background:linear-gradient(#142B52,#142B52) 50% 10%/56% 5% no-repeat,repeating-linear-gradient(#9AA8BD 0 1.5px,transparent 1.5px 7px) 50% 48%/72% 46% no-repeat,linear-gradient(#FF6B00,#FF6B00) 50% 84%/72% 6% no-repeat,#FFFDF6;transform:translateY(-101%);animation:pmReceipt 11s cubic-bezier(.3,.7,.3,1) infinite}
 .cardin{left:59%;top:91.4%;width:27%;height:19%;overflow:hidden}
-.cardin i{display:block;height:74%;border-radius:5px;background:linear-gradient(90deg,#FFD27A,#FFD27A) 50% 34%/22% 20% no-repeat,linear-gradient(135deg,#FF8A3D,#FF6B00);opacity:0;transform:translateY(70%);animation:pmCard 6.5s ease-in-out infinite}
-.pop{z-index:3;display:flex;align-items:center;gap:7px;padding:8px 12px 8px 9px;border-radius:14px;background:#fff;color:var(--navy);font-size:.82rem;font-weight:800;line-height:1.3;white-space:nowrap;box-shadow:0 10px 24px rgba(20,43,82,.3);opacity:0;animation:pmPop 6.5s cubic-bezier(.34,1.56,.64,1) infinite}
+.cardin i{display:block;height:74%;border-radius:5px;background:linear-gradient(90deg,#FFD27A,#FFD27A) 50% 34%/22% 20% no-repeat,linear-gradient(135deg,#FF8A3D,#FF6B00);opacity:0;transform:translateY(70%);animation:pmCard 11s ease-in-out infinite}
+.pop{z-index:3;display:flex;align-items:center;gap:7px;padding:8px 12px 8px 9px;border-radius:14px;background:#fff;color:var(--navy);font-size:.82rem;font-weight:800;line-height:1.3;white-space:nowrap;box-shadow:0 10px 24px rgba(20,43,82,.3);opacity:0;animation:pmPop 11s cubic-bezier(.34,1.56,.64,1) infinite}
 .pop::before{content:'✓';flex:none;width:20px;height:20px;border-radius:50%;background:#12805C;color:#fff;font-size:.72rem;display:grid;place-items:center}
 .pop small{display:block;font-size:.72rem;font-weight:600;color:#44546C}
 .pm-un .pop{right:4%;top:35%}
 .pm-app .pop{right:-3%;top:16%}
-.tap{left:52%;top:92%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,107,0,.5);border:2px solid #fff;opacity:0;animation:pmTap 6.5s ease-out infinite}
-.pm-app .dev{animation:pmFloat 6.5s ease-in-out infinite}
+.tap{left:52%;top:92%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,107,0,.5);border:2px solid #fff;opacity:0;animation:pmTap 11s ease-out infinite}
+.pm-app .dev{animation:pmFloat 6s ease-in-out infinite}
 .pm-app .dev:nth-child(1){animation-delay:-3.2s}
-@keyframes pmScan{0%,3%{opacity:0}6%{opacity:1}9%{opacity:.3}12%{opacity:1}17%,100%{opacity:0}}
-@keyframes pmCard{0%,15%{opacity:0;transform:translateY(70%)}21%{opacity:1;transform:translateY(38%)}28%,37%{opacity:1;transform:translateY(-34%)}44%{opacity:0;transform:translateY(20%)}50%,100%{opacity:0;transform:translateY(70%)}}
-@keyframes pmReceipt{0%,40%{transform:translateY(-101%);opacity:1}48%{transform:translateY(-66%)}56%{transform:translateY(-32%)}64%{transform:translateY(0)}72%,90%{transform:scale(1.28);opacity:1}96%{transform:scale(1.28);opacity:0}97%,100%{transform:translateY(-101%);opacity:0}}
-@keyframes pmPop{0%,36%{opacity:0;transform:translateY(10px) scale(.85)}42%,86%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(-6px) scale(.96)}}
-@keyframes pmTap{0%,20%{opacity:0;transform:scale(1.5)}26%{opacity:1;transform:scale(.8)}36%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes pmScan{0%,28%{opacity:0}30%{opacity:1}33%{opacity:.2}36%{opacity:1}39%{opacity:.2}42%{opacity:1}46%,100%{opacity:0}}
+@keyframes pmCard{0%,64%{opacity:0;transform:translateY(70%)}67%{opacity:1;transform:translateY(38%)}70%,75%{opacity:1;transform:translateY(-34%)}79%,100%{opacity:0;transform:translateY(20%)}}
+@keyframes pmReceipt{0%,76%{transform:translateY(-101%);opacity:1}80%{transform:translateY(-55%)}85%{transform:translateY(0)}88%,95%{transform:scale(1.28);opacity:1}98%{transform:scale(1.28);opacity:0}99%,100%{transform:translateY(-101%);opacity:0}}
+@keyframes pmPop{0%,73%{opacity:0;transform:translateY(10px) scale(.85)}76%,93%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-6px) scale(.96)}}
+@keyframes pmTap{0%,66%{opacity:0;transform:scale(1.5)}69%{opacity:1;transform:scale(.8)}74%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes pmSlide{0%,26%{transform:none}31%,58%{transform:translateX(-25%)}63%,95%{transform:translateX(-50%)}100%{transform:translateX(-75%)}}
+@keyframes pmSlide2{0%,48%{transform:none}54%,95%{transform:translateX(-33.3333%)}100%{transform:translateX(-66.6667%)}}
 @keyframes pmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .hero::before{animation:drift 14s ease-in-out infinite alternate}
 .hero::after{animation:drift 18s ease-in-out infinite alternate-reverse}
@@ -442,11 +453,11 @@ section.tracks{padding:44px 0 20px}
     <div class="promo">
       <a class="pm pm-un" href="#unmanned">
         <span class="pm-t"><small>무인매장</small><b>계산은<br>손님이 직접</b><i>아이스크림·문구·반찬·정육 매장의 셀프계산대</i><strong>월 3만 원~</strong><em>카드 키오스크 렌탈, 대당 VAT 별도</em></span>
-        <span class="pm-i"><span class="dev"><img src="assets/kiosk-rental.webp" alt="비버 안드로이드 카드 키오스크" width="331" height="740"><span aria-hidden="true"><i class="scan"></i><span class="slot"><i></i></span><span class="cardin"><i></i></span><span class="pop">결제 완료</span></span></span><span class="dev"><img src="assets/promo/selfcheckout.webp" alt="바코드 스캐너가 달린 카드전용 셀프계산대" width="220" height="590"></span></span>
+        <span class="pm-i"><span class="dev"><img src="assets/promo/kiosk-scan.webp" alt="고성능 바코드 스캐너를 단 안드로이드 카드 키오스크" width="331" height="740"><span class="scr"><span class="trk"><img src="assets/promo/un-screen1.webp" alt="무인매장 키오스크 첫 화면" width="440" height="752"><img src="assets/promo/un-screen2.webp" alt="결제수단 선택 화면" width="440" height="752"><img src="assets/promo/un-screen1.webp" alt="" width="440" height="752"></span></span><span aria-hidden="true"><i class="scan"></i><span class="slot"><i></i></span><span class="cardin"><i></i></span><span class="pop">결제 완료</span></span></span><span class="dev"><img src="assets/promo/selfcheckout.webp" alt="바코드 스캐너가 달린 카드전용 셀프계산대" width="220" height="590"></span></span>
       </a>
       <a class="pm pm-app" href="#brandapp">
         <span class="pm-t"><small>브랜드앱</small><b>배달앱 손님을<br>우리 단골로</b><i>주문부터 포인트·쿠폰까지 우리 브랜드 이름으로</i><strong>쓰던 POS 그대로</strong><em>다른 회사 POS와도 연동</em></span>
-        <span class="pm-i"><span class="dev"><img src="assets/promo/app-map.webp" alt="브랜드앱의 가까운 매장 찾기 화면" width="380" height="782"></span><span class="dev"><img src="assets/promo/app-pay.webp" alt="브랜드앱의 포인트와 간편결제 화면" width="380" height="782"><span aria-hidden="true"><i class="tap"></i><span class="pop"><span>주문 완료<small>스탬프 1개 적립</small></span></span></span></span></span>
+        <span class="pm-i"><span class="dev"><span class="ph"><span class="scr"><span class="trk"><img src="assets/promo/app-screen2.webp" alt="" width="403" height="915"><img src="assets/promo/app-screen3.webp" alt="" width="403" height="915"><img src="assets/promo/app-screen1.webp" alt="" width="403" height="915"><img src="assets/promo/app-screen2.webp" alt="" width="403" height="915"></span></span></span></span><span class="dev"><span class="ph"><span class="scr"><span class="trk"><img src="assets/promo/app-screen1.webp" alt="브랜드앱 첫 화면" width="403" height="915"><img src="assets/promo/app-screen2.webp" alt="브랜드앱 상품 주문 화면" width="403" height="915"><img src="assets/promo/app-screen3.webp" alt="브랜드앱 결제 화면" width="403" height="915"><img src="assets/promo/app-screen1.webp" alt="" width="403" height="915"></span></span></span><span aria-hidden="true"><i class="tap"></i><span class="pop"><span>주문 완료<small>스탬프 1개 적립</small></span></span></span></span></span>
       </a>
     </div>
   </div>
