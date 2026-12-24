@@ -236,7 +236,15 @@ section.tools{padding:30px 0 34px;background:#fff;border-bottom:1px solid var(--
 
 /* 설치 사례 */
 .cases{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:820px){.cases{grid-template-columns:repeat(4,1fr);gap:16px}}
+@media(min-width:820px){.cases{grid-template-columns:repeat(3,1fr);gap:16px}}
+.cases-h{color:var(--navy);font-size:1.2rem;margin:44px 0 16px}
+.lead+.cases-h{margin-top:0}
+.cases.sq .ph{aspect-ratio:1}
+.clients{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.clients li{display:flex;align-items:center;justify-content:center;height:92px;padding:12px;background:#fff;border:1px solid #E3E8F0;border-radius:12px}
+.clients img{width:auto;height:auto;max-width:min(100%,170px);max-height:56px}
+@media(min-width:620px){.clients{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:820px){.clients{grid-template-columns:repeat(5,1fr);gap:14px}.clients li{height:104px}}
 .case{margin:0;background:var(--bg);border-radius:16px;overflow:hidden}
 .case .ph{overflow:hidden;aspect-ratio:4/3}
 .case img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
@@ -672,19 +680,45 @@ section.tracks{padding:44px 0 20px}
   <div class="wrap">
     <div class="eyebrow reveal">06 CASES</div>
     <h2 class="reveal">비버웍스 설치 사례</h2>
-    <p class="lead reveal">다온시스템이 공식 파트너로 공급하는 비버웍스 제품이 실제로 쓰이는 현장입니다.</p>
+    <p class="lead reveal">다온시스템이 공식 파트너로 공급하는 비버웍스 제품이 설치·운영되는 매장입니다.</p>
+    <h3 class="cases-h reveal">외식매장 설치 사례</h3>
     <div class="cases reveal-stagger">
-      <figure class="case r-item"><div class="ph"><img src="assets/cases/hospital.jpg" alt="병원 푸드코트 입구에 설치된 비버 키오스크 2대" width="640" height="480" loading="lazy"></div><figcaption><em>병원</em><b>삼성서울병원 푸드코트</b><span>키오스크</span></figcaption></figure>
-      <figure class="case r-item"><div class="ph"><img src="assets/cases/para.jpg" alt="선수촌 식당 앞에 설치된 비버 배리어프리 키오스크" width="640" height="480" loading="lazy"></div><figcaption><em>공공기관</em><b>대한장애인체육회 이천선수촌</b><span>배리어프리 키오스크</span></figcaption></figure>
-      <figure class="case r-item"><div class="ph"><img src="assets/cases/univ.jpg" alt="대학 푸드코트에 설치된 비버 키오스크" width="640" height="480" loading="lazy"></div><figcaption><em>대학</em><b>성균관대 경영관 푸드코트</b><span>키오스크</span></figcaption></figure>
       <figure class="case r-item"><div class="ph"><img src="assets/cases/cafe.jpg" alt="카페에 나란히 설치된 비버 키오스크 3대" width="640" height="480" loading="lazy"></div><figcaption><em>카페</em><b>폴 바셋 인스파이어점</b><span>키오스크</span></figcaption></figure>
       <figure class="case r-item"><div class="ph"><img src="assets/cases/torder.jpg" alt="식탁 위에 놓인 비버 테이블오더 화면" width="640" height="480" loading="lazy"></div><figcaption><em>외식 프랜차이즈</em><b>롤링파스타 천안신불당점</b><span>테이블오더</span></figcaption></figure>
       <figure class="case r-item"><div class="ph"><img src="assets/cases/bbq.jpg" alt="고깃집 식탁마다 설치된 비버 테이블오더" width="640" height="480" loading="lazy"></div><figcaption><em>외식 프랜차이즈</em><b>새마을식당 영등포역점</b><span>테이블오더 · POS</span></figcaption></figure>
       <figure class="case r-item"><div class="ph"><img src="assets/cases/airport.jpg" alt="바 좌석마다 설치된 비버 테이블오더" width="640" height="480" loading="lazy"></div><figcaption><em>공항</em><b>라면바 김해공항</b><span>테이블오더</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/hospital.jpg" alt="병원 푸드코트 입구에 설치된 비버 키오스크 2대" width="640" height="480" loading="lazy"></div><figcaption><em>병원</em><b>삼성서울병원 푸드코트</b><span>키오스크</span></figcaption></figure>
       <figure class="case r-item"><div class="ph"><img src="assets/cases/golf.jpg" alt="창가에 나란히 설치된 비버 키오스크 6대" width="640" height="480" loading="lazy"></div><figcaption><em>레저</em><b>올데이골프</b><span>키오스크</span></figcaption></figure>
     </div>
+    <h3 class="cases-h reveal">무인소매장 설치 사례</h3>
+    <div class="cases sq reveal-stagger">
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/un-icecream.jpg" alt="무인 아이스크림점 계산대에 놓인 현금·카드 겸용 셀프계산대" width="640" height="800" loading="lazy"></div><figcaption><em>아이스크림·과자</em><b>무인 아이스크림점</b><span>현금·카드 겸용 셀프계산대</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/un-stationery.jpg" alt="무인 문구점에 설치된 셀프계산대" width="640" height="800" loading="lazy"></div><figcaption><em>문구</em><b>공주 무인 문구점</b><span>현금·카드 겸용 셀프계산대</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/un-sidedish.jpg" alt="반찬가게에 설치된 카드전용 셀프계산대" width="640" height="800" loading="lazy"></div><figcaption><em>반찬</em><b>충북 반찬가게</b><span>카드전용 셀프계산대</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/un-butcher.jpg" alt="무인 정육점에 설치된 현금·카드 겸용 셀프계산대" width="640" height="800" loading="lazy"></div><figcaption><em>정육</em><b>무인 정육점</b><span>현금·카드 겸용 셀프계산대</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/un-goods.jpg" alt="종합도소매점에 설치된 카드전용 셀프계산대" width="640" height="800" loading="lazy"></div><figcaption><em>종합도소매</em><b>송파 종합도소매점</b><span>카드전용 셀프계산대</span></figcaption></figure>
+      <figure class="case r-item"><div class="ph"><img src="assets/cases/un-laundry.jpg" alt="무인 빨래방에 설치된 카드전용 셀프계산대" width="640" height="800" loading="lazy"></div><figcaption><em>빨래방</em><b>대전 무인 빨래방</b><span>카드전용 셀프계산대</span></figcaption></figure>
+    </div>
+    <h3 class="cases-h reveal">비버웍스 브랜드앱 사용 프랜차이즈</h3>
+    <ul class="clients reveal">
+      <li><img src="assets/clients/paik.png" alt="빽다방" width="327" height="84" loading="lazy"></li>
+      <li><img src="assets/clients/isaac.png" alt="이삭토스트" width="431" height="57" loading="lazy"></li>
+      <li><img src="assets/clients/waffle.png" alt="와플대학" width="411" height="90" loading="lazy"></li>
+      <li><img src="assets/clients/slowcali.png" alt="슬로우캘리" width="288" height="86" loading="lazy"></li>
+      <li><img src="assets/clients/nomorepizza.png" alt="노모어피자" width="426" height="112" loading="lazy"></li>
+      <li><img src="assets/clients/theborn.png" alt="더본코리아" width="447" height="117" loading="lazy"></li>
+      <li><img src="assets/clients/kustom.png" alt="커스텀커피" width="523" height="55" loading="lazy"></li>
+      <li><img src="assets/clients/xx.png" alt="엑스엑스커피메이커" width="471" height="86" loading="lazy"></li>
+      <li><img src="assets/clients/toptier.png" alt="탑티어커피" width="312" height="123" loading="lazy"></li>
+      <li><img src="assets/clients/heiky.png" alt="Heiky" width="226" height="70" loading="lazy"></li>
+      <li><img src="assets/clients/bangbae.png" alt="방배김밥" width="310" height="84" loading="lazy"></li>
+      <li><img src="assets/clients/newyork.png" alt="뉴욕버거" width="201" height="178" loading="lazy"></li>
+      <li><img src="assets/clients/radol.png" alt="라돌이마라탕&amp;딤섬" width="519" height="70" loading="lazy"></li>
+      <li><img src="assets/clients/vertex.png" alt="VERTEX" width="311" height="127" loading="lazy"></li>
+      <li><img src="assets/clients/jadam.png" alt="자담치킨" width="312" height="94" loading="lazy"></li>
+    </ul>
     <div class="cases-foot reveal">
-      <p>비버웍스가 설치한 매장의 사례이며, 사진 출처는 비버웍스입니다. 상호와 상표는 각 회사의 것입니다.</p>
+      <p>사진 출처: 외식매장은 비버웍스, 무인소매장은 오더퀸입니다. 상호와 상표는 각 회사의 것입니다.</p>
       <a class="btn btn-o" href="#contact">우리 매장 구성 상담하기</a>
     </div>
   </div>
