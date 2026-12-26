@@ -5,7 +5,7 @@
 // 소매 예시는 무인 아이스크림·과자 가게다. 여름(6~7월)이 겨울보다 약 1.5배 높고, POS 할인은 없다.
 
 import { makeCalendar, addDays, daysInMonth, dow, nextMonth } from './calendar.js?v=20261210d';
-import { normalMax, PRIOR, HEAVY } from './weather.js?v=20261226d';
+import { normalMax, PRIOR, HEAVY } from './weather.js?v=20261226e';
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -77,9 +77,10 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
   const periods = [];
   for (let m = start.slice(0, 7); m <= end.slice(0, 7); m = nextMonth(m, 1)) periods.push(m);
   const daily = [];
-  const weather = retail ? demoWeather(start, end, rng(seed + 300)) : null;
-  // 그날 날씨의 몫(로그): 무인 아이스크림 매장 시험에서 나온 크기를 따른다
-  const wxLog = weather ? Object.fromEntries(weather.past.map((w) => [w.date, PRIOR.temp * (w.tmax - normalMax(NORMAL_MAX, w.date)) + (w.rain >= HEAVY ? PRIOR.heavy : 0)])) : {};
+  const weather = demoWeather(start, end, rng(seed + 300));
+  // 그날 날씨의 몫(로그): 소매는 무인 아이스크림 매장 시험에서 나온 크기를 따르고, 외식은 예시로 정한 값(비 오는 날 조금 줄고 기온 영향은 작다)
+  const eff = retail ? PRIOR : { temp: 0.003, heavy: -0.14 };
+  const wxLog = Object.fromEntries(weather.past.map((w) => [w.date, eff.temp * (w.tmax - normalMax(NORMAL_MAX, w.date)) + (w.rain >= HEAVY ? eff.heavy : 0)]));
   let d = start, i = 0;
   // 하루 매출(로그). 소매(무인 아이스크림)는 여름이 높고 토·금·일이 높으며 화·목이 낮다. 외식은 쉬는 날·방학에 크게 는다.
   const ICE_DOW = [0.06, 0, -0.13, -0.05, -0.13, 0.08, 0.18];   // 일~토
@@ -90,7 +91,7 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
   const oddDay = addDays(start, 52);
   while (d <= end) {
     const t = i / 30;
-    const lg = dayLog(d, t, gauss(r)) + (wxLog[d] || 0) + (retail && d === oddDay ? -0.9 : 0);
+    const lg = dayLog(d, t, gauss(r)) + wxLog[d] + (retail && d === oddDay ? -0.9 : 0);
     const sales = Math.round(Math.exp(lg) / 100) * 100;
     const orders = Math.round(sales / (retail ? ticket(d) + 150 * gauss(r) : 9500 + 600 * gauss(r)));
     daily.push({ date: d, sales, orders });
@@ -142,7 +143,7 @@ export function demoTables(type = 'food', today = new Date().toISOString().slice
     const sales = ds.reduce((s, x) => s + x.sales, 0), discount = ds.reduce((s, x) => s + (x.discount || 0), 0);
     monthly.push({ month: p, sales, orders: ds.reduce((s, x) => s + x.orders, 0), gross: sales + discount, discount });
   }
-  return { daily, products, hourly, hourlyProducts, channels, monthly, summaries: [], ...(weather ? { weather } : {}) };
+  return { daily, products, hourly, hourlyProducts, channels, monthly, summaries: [], weather };
 }
 
 export const DEMO_STORES = {

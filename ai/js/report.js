@@ -273,13 +273,13 @@ export function renderReport(r, ctx) {
     const rain = WX.clearH ? `<b>비가 10mm 이상 온 날은 ${eff(WX.heavy)} ${WX.heavy > 0 ? '높은' : '낮은'} 편</b>입니다.` : '';
     const found = [temp, rain].filter(Boolean).join(' ');
     const unclear = [WX.clearT ? '' : '기온', WX.clearH ? '' : '많은 비'].filter(Boolean);
-    const src = WX.virtual ? '가상 매장이라 날씨와 매출 모두 만든 값입니다. 영향의 크기는 무인 아이스크림 매장 한 곳의 2년 자료로 시험한 결과를 따랐습니다.'
+    const src = WX.virtual ? `가상 매장이라 날씨와 매출 모두 만든 값입니다. ${retail ? '영향의 크기는 무인 아이스크림 매장 한 곳의 2년 자료로 시험한 결과를 따랐습니다.' : '영향의 크기도 예시로 정한 값이며, 실제 매장에서는 다르게 나옵니다.'}`
       : `날씨 자료: 기상청 ${esc(WX.station)} 관측지점의 일별 관측값(${WX.to.slice(0, 4)}년 ${dlabel(WX.to).replace('/', '월 ')}일까지).${WX.ice ? ' 자료가 짧을 때는 무인 아이스크림 매장 한 곳의 2년 시험 결과를 출발값으로 함께 씁니다.' : ''}`;
     wxPastHtml = `<h3 id="s-wx">날씨와 매출</h3>
       <p>지난 ${WX.n}일(${WX.from.slice(0, 4) === WX.last.slice(0, 4) ? `${dlabel(WX.from)}~${dlabel(WX.last)}` : `${WX.from.slice(0, 4)}년 ${dlabel(WX.from)}~${WX.last.slice(0, 4)}년 ${dlabel(WX.last)}`})의 매출을 그날 날씨와 맞춰 봤습니다. 같은 요일·비슷한 시기의 평소 매출과 비교한 평균입니다. 비가 10mm 이상 온 날은 ${WX.nHeavy}일입니다.</p>
       ${table(['그날 날씨', '날 수', '평소 매출과의 차이'], WX.groups.map((g) => [g.label, `${g.n}일`, `<b>${P0(g.change)}</b>`]))}
-      <p>${found ? `기온과 비의 몫을 따로 떼어 계산하면, ${found}` : ''}${unclear.length ? ` ${unclear.join('과 ')}의 영향은 이 자료에서 아직 뚜렷하지 않습니다.` : ''} 10mm보다 약한 비와 눈은 따로 계산하지 않았습니다.</p>
-      <p class="note">${src}</p>`;
+      <p>${found ? `기온과 비의 몫을 따로 떼어 계산하면, ${found}` : ''}${unclear.length ? ` ${unclear.join('과 ')}의 영향은 이 자료에서 아직 뚜렷하지 않습니다.` : ''} ${WX.light ? `눈은 따로 계산하지 않았습니다.${WX.groups.some((g) => g.n < 10) ? ' 10일이 안 되는 줄은 우연히 달라졌을 수 있으니 참고만 하십시오.' : ''}` : '10mm보다 약한 비와 눈은 따로 계산하지 않았습니다.'}</p>
+      <p class="note">${retail ? '' : '매장·포장·배달을 합친 하루 매출로 비교한 값입니다. '}${src}</p>`;
     if (found) wxNextHtml = `<h3 id="s-wxn">날씨에 따라 달라질 수 있습니다</h3>
       <p>위 예측에는 앞으로의 날씨를 넣지 않았습니다. 지난 매출로 보면 ${found} 이런 날씨가 예보되면 예상보다 많거나 적을 수 있다고 보십시오. <a href="#s-wx">지난 날씨와 매출 보기 →</a></p>`;
   }
@@ -468,7 +468,7 @@ export function renderReport(r, ctx) {
   for (const c of checks.filter((c) => !c.ok)) unchecked.push(`${esc(c.file)}: ${esc(c.msg)}`);
   for (const f of fileInfo.filter((f) => f.note)) unchecked.push(`${esc(f.name)}: ${esc(f.note)}`);
   if (!r.meta.hasProducts) unchecked.push('상품 판매량 파일이 없어 구역·카테고리·상품 분석과 상품별 예측을 비웠습니다.');
-  if (retail && !WX) unchecked.push('매장 지역이나 그 기간의 날씨 자료를 찾지 못해 날씨와 매출 비교를 비웠습니다. 날씨 자료는 2025년 1월부터 있습니다.');
+  if (!WX) unchecked.push('매장 지역이나 그 기간의 날씨 자료를 찾지 못했거나 견줄 날이 42일보다 적어 날씨와 매출 비교를 비웠습니다. 날씨 자료는 2025년 1월부터 있습니다.');
   if (!r.meta.hasHourly) unchecked.push('시간대 파일이 없어 시간대 변화를 비웠습니다.');
   const yrs = [...new Set([r.meta.first.slice(0, 4), fm.at(-1).month.slice(0, 4)])].map(Number);
   const noHol = [];
@@ -504,10 +504,10 @@ export function renderReport(r, ctx) {
     ? `<b>${mlabel(lM.month)} 실매출 ${억(lM.sales)}</b>, ${mlabel(prevM.month)}보다 ${P0(lM.sales / prevM.sales - 1)}. 영업일 ${lM.days}일, 하루 평균 ${만(prevM.weekdayAvg)} → ${만(lM.weekdayAvg)}원(${P0(lM.weekdayAvg / prevM.weekdayAvg - 1)}).`
     : lastLine;
   const lastDisc = hasDisc && lM.discRate >= 0.02 ? ` 할인 ${만(lM.discount)}원(할인 전 매출의 ${Math.round(lM.discRate * 100)}%).` : '';
-  // 이전 2주 매출 요약 (소매): 가입한 지역 관측지점의 날씨와 함께
+  // 이전 2주 매출 요약: 가입한 지역 관측지점의 날씨와 함께
   const RC = r.recent;
   let recentHtml = '';
-  if (retail && RC) {
+  if (RC) {
     const ds = RC.days, wd = ds.filter((d) => d.wx), wet = wd.filter((d) => d.wx.rain >= 10), light = wd.filter((d) => d.wx.rain >= 1 && d.wx.rain < 10);
     const sold = ds.filter((d) => d.sales), best = [...sold].sort((a, b) => b.sales - a.sales)[0];
     const chg = RC.prevTotal ? RC.total / RC.prevTotal - 1 : null;

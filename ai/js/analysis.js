@@ -4,7 +4,7 @@
 import { makeCalendar, toDate, dow, addDays, daysInMonth, nextMonth, WEEKDAYS } from './calendar.js?v=20261210d';
 import { ols, mape, pearson } from './stats.js?v=20261210d';
 import { useTemp, normalTemp, TEMP_VAR } from './season.js?v=20261218a';
-import { analyzeWeather } from './weather.js?v=20261226d';
+import { analyzeWeather } from './weather.js?v=20261226e';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -507,7 +507,7 @@ export function analyze(tables, settings = {}) {
     .sort((a, b) => Math.abs(b.e) - Math.abs(a.e)).slice(0, 6).sort((a, b) => a.date.localeCompare(b.date));
 
   // ── 날씨가 지난 매출에 준 영향 (예측에는 넣지 않는다) ───────
-  const weather = analyzeWeather(tables.weather, days, { ice: tempOn });
+  const weather = analyzeWeather(tables.weather, days, { ice: tempOn, light: settings.storeType !== 'retail' });
 
   // ── 이전 2주 요약 (점주 한 장) — 자료 마지막 날까지 14일. '평소'는 그 앞 4주의 같은 요일 평균(평일 공휴일은 일요일과 비교) ──
   const saleOf = Object.fromEntries(days.map((d) => [d.date, d.sales])), wxOf = Object.fromEntries((tables.weather?.past || []).map((w) => [w.date, w]));

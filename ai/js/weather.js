@@ -16,8 +16,8 @@ export const normalMax = (normal, date) => {
   return normal[m] + (other - normal[m]) * Math.abs(x);
 };
 
-// days: [{date, sales, dow, pub, weekend}] · ice: 아이스크림 비중이 큰 매장인지
-export function analyzeWeather(weather, days, { ice }) {
+// days: [{date, sales, dow, pub, weekend}] · ice: 아이스크림 비중이 큰 매장인지 · light: 약한 비(1~10mm)도 표에 한 줄로 보일지(외식)
+export function analyzeWeather(weather, days, { ice, light = false }) {
   if (!weather?.past?.length) return null;
   const W = Object.fromEntries(weather.past.map((w) => [w.date, w]));
   const rows = days.filter((d) => W[d.date] && Number.isFinite(W[d.date].tmax)).map((d) => ({
@@ -51,8 +51,9 @@ export function analyzeWeather(weather, days, { ice }) {
   const clearT = Math.abs(bT) > 1.96 * sd * Math.sqrt(c / det), clearH = nHeavy >= 3 && Math.abs(bH) > 1.96 * sd * Math.sqrt(a / det);
 
   // 지난 매출을 날씨별로 묶어 본 실제 차이 (요일·계절 흐름을 뺀 값)
-  const g = [['비 10mm 이상', (i) => rows[i].h], ['평소보다 3℃ 이상 따뜻', (i) => !rows[i].h && t[i] >= 3], ['평소와 비슷', (i) => !rows[i].h && Math.abs(t[i]) < 3], ['평소보다 3℃ 이상 쌀쌀', (i) => !rows[i].h && t[i] <= -3]];
+  const wet = (i) => rows[i].h || (light && rows[i].rain >= 1);
+  const g = [['비 10mm 이상', (i) => rows[i].h], ...(light ? [['비 1~10mm', (i) => wet(i) && !rows[i].h]] : []), ['평소보다 3℃ 이상 따뜻', (i) => !wet(i) && t[i] >= 3], ['평소와 비슷', (i) => !wet(i) && Math.abs(t[i]) < 3], ['평소보다 3℃ 이상 쌀쌀', (i) => !wet(i) && t[i] <= -3]];
   const groups = g.map(([label, f]) => { const ix = rows.map((_, i) => i).filter(f); return { label, n: ix.length, change: Math.exp(avg(ix.map((i) => yc[i]))) - 1 }; }).filter((x) => x.n >= 3);
 
-  return { virtual: !!weather.virtual, station: weather.name || '', to: weather.to || '', from: rows[0].date, last: rows.at(-1).date, ice, n: rows.length, nHeavy, per5: Math.exp(5 * bT) - 1, heavy: Math.exp(bH) - 1, clearT, clearH, groups };
+  return { virtual: !!weather.virtual, station: weather.name || '', to: weather.to || '', from: rows[0].date, last: rows.at(-1).date, ice, light, n: rows.length, nHeavy, per5: Math.exp(5 * bT) - 1, heavy: Math.exp(bH) - 1, clearT, clearH, groups };
 }
