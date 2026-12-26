@@ -206,7 +206,8 @@ details summary h2 { display: inline; }
 .day .dd { font-size: 12px; color: var(--ink2); }
 .day .dd em { font-style: normal; font-weight: 700; }
 .day .hn { font-size: 10px; color: var(--orange); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.day .wx { font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.day .wx { font-size: 12px; color: var(--ink2); }
+.day .wx span { white-space: nowrap; }
 .day small em { font-style: normal; font-weight: 700; }
 .day small .up { color: #b4530a; }
 .day small .dn { color: var(--blue); }

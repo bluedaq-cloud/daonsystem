@@ -51,7 +51,7 @@ function dayCell(d) {
 function pastCell(d) {
   const hn = d.hol ? `<span class="hn">${esc(hName(d.hol.name))}</span>` : '';
   const w = d.wx, icon = w && (w.rain >= 10 ? '🌧️' : w.rain >= 1 ? '🌦️' : '☀️');
-  const wx = w ? `<span class="wx"><span aria-hidden="true">${icon}</span> ${Math.round(w.tmax)}℃${w.rain >= 1 ? ` ${Math.round(w.rain)}mm` : ''}</span>` : '';
+  const wx = w ? `<span class="wx"><span aria-hidden="true">${icon}</span> 최고 ${Math.round(w.tmax)}℃${w.rain >= 1 ? ` <span>비 ${Math.round(w.rain)}mm</span>` : ''}</span>` : '';
   const diff = d.sales && d.usual ? d.sales / d.usual - 1 : null;
   return `<div class="day${d.sales ? '' : ' off'}"><span class="dd">${dlabel(d.date)} <em>${WEEKDAYS[d.dow]}</em></span>${hn}${wx}<b>${d.sales ? 만(d.sales) : d.closed ? '휴무' : '매출 없음'}</b>${diff == null ? '' : `<small>평소 대비 <em class="${diff >= 0.1 ? 'up' : diff <= -0.1 ? 'dn' : ''}">${P0(diff)}</em></small>`}</div>`;
 }

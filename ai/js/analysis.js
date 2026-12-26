@@ -4,7 +4,7 @@
 import { makeCalendar, toDate, dow, addDays, daysInMonth, nextMonth, WEEKDAYS } from './calendar.js?v=20261210d';
 import { ols, mape, pearson } from './stats.js?v=20261210d';
 import { useTemp, normalTemp, TEMP_VAR } from './season.js?v=20261218a';
-import { analyzeWeather } from './weather.js?v=20261226c';
+import { analyzeWeather } from './weather.js?v=20261226d';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);

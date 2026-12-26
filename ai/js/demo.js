@@ -5,7 +5,7 @@
 // 소매 예시는 무인 아이스크림·과자 가게다. 여름(6~7월)이 겨울보다 약 1.5배 높고, POS 할인은 없다.
 
 import { makeCalendar, addDays, daysInMonth, dow, nextMonth } from './calendar.js?v=20261210d';
-import { normalMax, PRIOR, HEAVY } from './weather.js?v=20261226c';
+import { normalMax, PRIOR, HEAVY } from './weather.js?v=20261226d';
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
