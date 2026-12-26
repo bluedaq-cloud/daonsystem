@@ -4,6 +4,7 @@
 import { makeCalendar, toDate, dow, addDays, daysInMonth, nextMonth, WEEKDAYS } from './calendar.js?v=20261210d';
 import { ols, mape, pearson } from './stats.js?v=20261210d';
 import { useTemp, normalTemp, TEMP_VAR } from './season.js?v=20261218a';
+import { analyzeWeather } from './weather.js?v=20261226a';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -480,12 +481,15 @@ export function analyze(tables, settings = {}) {
   const sig = Math.sqrt(dm.sse / dm.df), Z80 = 1.2816;
   const lvlCache = {};
   const factor = (m) => (lvlCache[m] ??= lvl(m) / calSum(tmLast, m));
+  // 날씨 자료가 있으면 예보가 닿는 10일만 날씨 몫을 곱한다 (그 뒤 날짜와 월 총액은 그대로)
+  const weather = analyzeWeather(tables.weather, days, { normalInModel: !!MM?.names.includes(TEMP_VAR), patternMonth: fullMonths.length ? lastM.month : null });
   const ahead = [];
   for (let i = 1; i <= 28; i++) {
     const date = addDays(last, i);
     const d = { date, dow: dow(date), pub: cal.isPublicHoliday(date), weekend: cal.isWeekend(date), rest: cal.isRestDay(date), vac: cal.isVacation(date), hol: cal.holiday(date), closed: isClosed(date) };
-    const v = wOf(tmLast, date) * factor(date.slice(0, 7));
-    ahead.push({ ...d, 기준: v, lo: v * Math.exp(-Z80 * allocSig), hi: v * Math.exp(Z80 * allocSig) });
+    const base = wOf(tmLast, date) * factor(date.slice(0, 7)), wx = weather?.ahead[date] || null;
+    const v = base * (1 + (wx?.effect || 0));
+    ahead.push({ ...d, wx, base, 기준: v, lo: v * Math.exp(-Z80 * allocSig), hi: v * Math.exp(Z80 * allocSig) });
   }
   // 바쁨·한산: 4주 가운데 값(보통 평일 수준)보다 1.3배 이상이면 바쁨, 0.9배 이하면 한산
   // 휴무일은 빼고 가운데 값을 잡는다
@@ -548,7 +552,7 @@ export function analyze(tables, settings = {}) {
     meta: { first, last, nDays: days.length, months: months.map((m) => m.month), zones: products?.zones.map((z) => z.zone) || [],
       hasProducts: !!products, hasHourly: !!hourly, hasChannels: !!channels, calendar: { vacations: cal.vacations, useVacation: cal.useVacation } },
     months, firstM, lastM, clusters, byDow, closed: { types: [...closedTypes], rest: closedTypes.has("0") && closedTypes.has("6") },  dowBasis, midweek, restWeek, workWeek, pubDays, ticketCV,
-    hourly, products, channels, unusual, retail, night, longFlow, hasDiscount: daily.some((d) => 'discount' in d),
+    hourly, products, channels, unusual, weather, retail, night, longFlow, hasDiscount: daily.some((d) => 'discount' in d),
     model: { core, detail, coreNames, detNames, contrib, corr, corrY, r2Won, coreBT, detBT, coreFit, hasVac, factors },
     forecast: { months: coreF, regression: regF, regTotal: total(regF, '기준'), twoLevel, detail: detF, totals: fTotals, detailTotal: detF ? total(detF, '기준') : null, pastTotal, products: pForecast,
       peaks, vacStarts, lowMonth, highMonth, daily4 },

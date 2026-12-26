@@ -3,7 +3,7 @@
 // 재료비까지만 뺀다(월세·인건비 제외). 점주가 비워 둔 비용은 아래 def 값으로 예시하고 '추정'이라고 표시한다.
 // 분석 결과(res)와 따로 계산하므로 비용은 서버로 가지 않는다. 저장은 app.js가 이 브라우저에만 한다.
 
-import { esc, 원, mlabel, table } from './report.js?v=20261218a';
+import { esc, 원, mlabel, table } from './report.js?v=20261226a';
 import { expandPeriod } from './adapters.js?v=20261218a';
 
 const VAT = 0.1;                         // 중개수수료·결제수수료·배달비에 더하는 부가세

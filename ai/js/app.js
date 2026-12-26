@@ -6,14 +6,14 @@
 
 import './migrate.js?v=20261214a';
 import { loadFiles } from './adapters.js?v=20261218a';
-import { analyze } from './analysis.js?v=20261218a';
-import { renderReport } from './report.js?v=20261218a';
+import { analyze } from './analysis.js?v=20261226a';
+import { renderReport } from './report.js?v=20261226a';
 import { DEFAULT_VACATIONS } from './calendar.js?v=20261210d';
-import { demoTables, DEMO_STORES } from './demo.js?v=20261221b';
+import { demoTables, DEMO_STORES } from './demo.js?v=20261226a';
 import { buildHandoff, buildHandoffMonthly, makeDraft, actionOptions, CHANNELS } from './marketing.js?v=20261218a';
-import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261218a';
+import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261226a';
 import { mergeData, slimData, monthCoverage, dataWarnings, dataGuide, FORMATS } from './store.js?v=20261218a';
-import { calcMargin, calcRetail, marginLine, renderMargin, mountMargin } from './margin.js?v=20261218a';
+import { calcMargin, calcRetail, marginLine, renderMargin, mountMargin } from './margin.js?v=20261226a';
 import { serverOn, registerStore, buildPayload, sendPayload, retryOutbox, lastSent, hasOutbox } from './server.js?v=20261211b';
 
 if (serverOn()) document.body.classList.add('srv');
