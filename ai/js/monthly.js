@@ -7,7 +7,7 @@
 import { makeCalendar, daysInMonth, nextMonth } from './calendar.js?v=20261210d';
 import { ols } from './stats.js?v=20261210d';
 import { useTemp, normalTemp, TEMP_VAR, TEMP_DEF } from './season.js?v=20261218a';
-import { esc, 억, 만, 백만, 원, P, P0, mlabel, josa, table, bars } from './report.js?v=20261226b';
+import { esc, 억, 만, 백만, 원, P, P0, mlabel, josa, table, bars } from './report.js?v=20261226c';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);

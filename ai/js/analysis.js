@@ -4,7 +4,7 @@
 import { makeCalendar, toDate, dow, addDays, daysInMonth, nextMonth, WEEKDAYS } from './calendar.js?v=20261210d';
 import { ols, mape, pearson } from './stats.js?v=20261210d';
 import { useTemp, normalTemp, TEMP_VAR } from './season.js?v=20261218a';
-import { analyzeWeather } from './weather.js?v=20261226b';
+import { analyzeWeather } from './weather.js?v=20261226c';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -509,6 +509,17 @@ export function analyze(tables, settings = {}) {
   // ── 날씨가 지난 매출에 준 영향 (예측에는 넣지 않는다) ───────
   const weather = analyzeWeather(tables.weather, days, { ice: tempOn });
 
+  // ── 이전 2주 요약 (점주 한 장) — 자료 마지막 날까지 14일. '평소'는 그 앞 4주의 같은 요일 평균(평일 공휴일은 일요일과 비교) ──
+  const saleOf = Object.fromEntries(days.map((d) => [d.date, d.sales])), wxOf = Object.fromEntries((tables.weather?.past || []).map((w) => [w.date, w]));
+  const usualDow = (s) => (cal.isPublicHoliday(s) && !cal.isWeekend(s) ? 0 : dow(s));
+  const from14 = addDays(last, -13), before = days.filter((d) => d.date < from14 && d.date >= addDays(from14, -28));
+  const past14 = Array.from({ length: 14 }, (_, i) => {
+    const date = addDays(from14, i), same = before.filter((d) => usualDow(d.date) === usualDow(date));
+    return { date, dow: dow(date), hol: cal.holiday(date), sales: saleOf[date] ?? null, closed: isClosed(date), usual: same.length >= 2 ? avg(same, (d) => d.sales) : null, wx: wxOf[date] || null };
+  });
+  const prev14 = days.filter((d) => d.date < from14 && d.date >= addDays(from14, -14));
+  const recent = { days: past14, total: sum(past14, (d) => d.sales || 0), prevTotal: prev14.length && first <= addDays(from14, -14) ? sum(prev14, (d) => d.sales) : null, station: tables.weather?.name || '', virtual: !!tables.weather?.virtual };
+
   // ── 소매: 상품 회전·보충 기준 ─────────────────────────────
   // 재고 자료가 없으므로 '얼마나 팔릴지'까지만 계산한다. 품절 위험은 점주가 현재 재고와 비교한다.
   let retail = null;
@@ -552,7 +563,7 @@ export function analyze(tables, settings = {}) {
     meta: { first, last, nDays: days.length, months: months.map((m) => m.month), zones: products?.zones.map((z) => z.zone) || [],
       hasProducts: !!products, hasHourly: !!hourly, hasChannels: !!channels, calendar: { vacations: cal.vacations, useVacation: cal.useVacation } },
     months, firstM, lastM, clusters, byDow, closed: { types: [...closedTypes], rest: closedTypes.has("0") && closedTypes.has("6") },  dowBasis, midweek, restWeek, workWeek, pubDays, ticketCV,
-    hourly, products, channels, unusual, weather, retail, night, longFlow, hasDiscount: daily.some((d) => 'discount' in d),
+    hourly, products, channels, unusual, weather, recent, retail, night, longFlow, hasDiscount: daily.some((d) => 'discount' in d),
     model: { core, detail, coreNames, detNames, contrib, corr, corrY, r2Won, coreBT, detBT, coreFit, hasVac, factors },
     forecast: { months: coreF, regression: regF, regTotal: total(regF, '기준'), twoLevel, detail: detF, totals: fTotals, detailTotal: detF ? total(detF, '기준') : null, pastTotal, products: pForecast,
       peaks, vacStarts, lowMonth, highMonth, daily4 },

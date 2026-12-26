@@ -44,8 +44,8 @@ export async function registerStore({ code, storeType, industry, region }) {
 }
 
 // ── 보낼 내용 만들기 ────────────────────────────────
-// weather: 관측지점 이름으로 시·군·구가 드러나므로 보내지 않는다
-const DROP = new Set(['weather', 'resid', 'fitted', 'predict', 'beta', 'byM', 'sst', 'sse', 'ssr']);
+// weather·recent: 관측지점 이름으로 시·군·구가 드러나므로 보내지 않는다
+const DROP = new Set(['weather', 'recent', 'resid', 'fitted', 'predict', 'beta', 'byM', 'sst', 'sse', 'ssr']);
 const round = (x) => (Number.isFinite(x) && !Number.isInteger(x) ? +x.toPrecision(6) : x);
 
 // 매장명·POS 매장(구역) 이름을 '구역1'처럼 바꾸는 함수

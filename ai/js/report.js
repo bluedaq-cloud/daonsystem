@@ -47,6 +47,15 @@ function dayCell(d) {
   return `<div class="day ${cls}"><span class="dd">${dlabel(d.date)} <em>${WEEKDAYS[d.dow]}</em></span>${hn}<b>${만(d.기준)}</b><small>${만(d.lo)}~${만(d.hi)}</small><i>${d.level}</i></div>`;
 }
 
+// 지난 날짜 칸 (이전 2주): 실제 매출, 그날 날씨, 평소 같은 요일과의 차이
+function pastCell(d) {
+  const hn = d.hol ? `<span class="hn">${esc(hName(d.hol.name))}</span>` : '';
+  const w = d.wx, icon = w && (w.rain >= 10 ? '🌧️' : w.rain >= 1 ? '🌦️' : '☀️');
+  const wx = w ? `<span class="wx"><span aria-hidden="true">${icon}</span> ${Math.round(w.tmax)}℃${w.rain >= 1 ? ` ${Math.round(w.rain)}mm` : ''}</span>` : '';
+  const diff = d.sales && d.usual ? d.sales / d.usual - 1 : null;
+  return `<div class="day${d.sales ? '' : ' off'}"><span class="dd">${dlabel(d.date)} <em>${WEEKDAYS[d.dow]}</em></span>${hn}${wx}<b>${d.sales ? 만(d.sales) : d.closed ? '휴무' : '매출 없음'}</b>${diff == null ? '' : `<small>평소 대비 <em class="${diff >= 0.1 ? 'up' : diff <= -0.1 ? 'dn' : ''}">${P0(diff)}</em></small>`}</div>`;
+}
+
 // 막대그래프 (SVG). items: [{label, value, lo?, hi?, tone?}]
 function bars(items, { h = 180, unit = (v) => 백만(v), color = 'var(--blue)', note = '' } = {}) {
   const W = 640, pad = 28, top = 18, bottom = 30;
@@ -495,11 +504,28 @@ export function renderReport(r, ctx) {
     ? `<b>${mlabel(lM.month)} 실매출 ${억(lM.sales)}</b>, ${mlabel(prevM.month)}보다 ${P0(lM.sales / prevM.sales - 1)}. 영업일 ${lM.days}일, 하루 평균 ${만(prevM.weekdayAvg)} → ${만(lM.weekdayAvg)}원(${P0(lM.weekdayAvg / prevM.weekdayAvg - 1)}).`
     : lastLine;
   const lastDisc = hasDisc && lM.discRate >= 0.02 ? ` 할인 ${만(lM.discount)}원(할인 전 매출의 ${Math.round(lM.discRate * 100)}%).` : '';
+  // 이전 2주 매출 요약 (소매): 가입한 지역 관측지점의 날씨와 함께
+  const RC = r.recent;
+  let recentHtml = '';
+  if (retail && RC) {
+    const ds = RC.days, wd = ds.filter((d) => d.wx), wet = wd.filter((d) => d.wx.rain >= 10), light = wd.filter((d) => d.wx.rain >= 1 && d.wx.rain < 10);
+    const sold = ds.filter((d) => d.sales), best = [...sold].sort((a, b) => b.sales - a.sales)[0];
+    const chg = RC.prevTotal ? RC.total / RC.prevTotal - 1 : null;
+    const wxSum = wd.length ? ` 최고기온은 평균 ${Math.round(sum(wd, (d) => d.wx.tmax) / wd.length)}℃였고, ${wet.length || light.length ? `비는 ${wet.length + light.length}일 왔습니다${wet.length ? `(10mm 이상 ${wet.map((d) => dlabelW(d.date)).join(', ')})` : ''}` : '비 온 날은 없었습니다'}.` : '';
+    const src = RC.virtual ? '날씨는 가상 매장에 맞춰 만든 값입니다.' : wd.length ? `날씨: 기상청 ${esc(RC.station)} 관측지점.${wd.length < 14 ? ' 날씨 자료가 없는 날은 비워 두었습니다.' : ''}` : '이 기간의 날씨 자료가 없어 매출만 보여 드립니다.';
+    recentHtml = `<div class="o-card">
+      <h3>이전 2주 매출 요약 <small>${dlabel(ds[0].date)}~${dlabel(ds[13].date)}</small></h3>
+      <div class="days">${ds.map(pastCell).join('')}</div>
+      <p class="note">2주 합계 <b>${만(RC.total)}원</b>${chg == null ? '' : `, 그 앞 2주보다 ${P0(chg)}`}. 가장 많이 판 날은 ${dlabelW(best.date)} ${만(best.sales)}원입니다.${wxSum}</p>
+      <p class="note small">'평소 대비'는 그 앞 4주의 같은 요일 평균과 비교한 값입니다. ${wd.length ? '☀️는 비가 1mm 미만인 날입니다. ' : ''}${src}${WX ? ' <a href="#s-wx">날씨와 매출 자세히 보기 →</a>' : ''}</p>
+    </div>`;
+  }
   const ownerHtml = `
   <section id="s-owner" class="owner">
     <h2>점주 한 장 <small>이것만 보셔도 됩니다</small></h2>
     ${ctx.demo ? '<div class="stale demo"><b>가상 매장 예시입니다.</b> 숫자는 모두 만든 값이며 실제 매장과 관계없습니다. 날짜는 오늘에 맞춰 지난 3개월로 만들었습니다.</div>' : ''}
     ${ctx.demo ? '' : stale}
+    ${recentHtml}
     <div class="o-card">
       <h3>앞으로 2주 예상 매출 <small>${dlabel(two[0].date)}~${dlabel(two[13].date)}</small></h3>
       <div class="days">${two.map(dayCell).join('')}</div>
