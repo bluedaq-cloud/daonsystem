@@ -94,6 +94,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .pm-t i{font-style:normal;font-size:.9rem;line-height:1.5;max-width:11.5em}
 .pm-t strong{margin-top:auto;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:900;line-height:1.3;letter-spacing:-.02em}
 .pm-t em{font-style:normal;font-size:.8rem;color:#44546C}
+.pm-p{display:block;margin-top:10px}.pm-t i+.pm-p{margin-top:auto}.pm-p u{display:block;text-decoration:none;font-size:.82rem;font-weight:700;color:#1D4FA8;line-height:1.4}.pm-p strong{display:block;margin:0}.pm-p em{display:block;line-height:1.4}
+@media(max-width:819px){.pm-un{height:370px}}
 .dev{position:absolute}
 .dev>img{width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(20,43,82,.28))}
 .pm-un .dev:nth-child(1){width:128px;right:20px;top:30px}
@@ -449,7 +451,7 @@ section.tracks{padding:44px 0 20px}
     </div>
     <div class="promo">
       <a class="pm pm-un" href="#unmanned">
-        <span class="pm-t"><small>무인매장</small><b>계산은<br>손님이 직접</b><i>아이스크림·문구·반찬·정육 매장의 셀프계산대</i><strong>월 6.9만 원~</strong><em>키오스크 할부, 대당 VAT 별도</em></span>
+        <span class="pm-t"><small>무인매장</small><b>계산은<br>손님이 직접</b><i>아이스크림·문구·반찬·정육 매장의 셀프계산대</i><span class="pm-p"><u>무인매장용 키오스크</u><strong>월 6.9만 원~</strong><em>(VAT 별도, 할부)</em></span><span class="pm-p"><u>외식매장용 키오스크</u><strong>월 3만 원~</strong><em>(VAT 별도, 렌탈)</em></span></span>
         <span class="pm-i"><span class="dev"><img src="assets/promo/kiosk-scan.webp" alt="고성능 바코드 스캐너가 달린 무인매장 키오스크" width="331" height="740"><span class="scr"><span class="trk"><img src="assets/promo/un-screen1.webp" alt="무인매장 키오스크 첫 화면" width="440" height="752"><img src="assets/promo/un-screen2.webp" alt="상품 바코드 스캔 화면" width="440" height="752"><img src="assets/promo/un-screen3.webp" alt="결제수단 선택 화면" width="440" height="752"><img src="assets/promo/un-screen1.webp" alt="" width="440" height="752"></span></span><span aria-hidden="true"><i class="scan"></i><span class="slot"><i></i></span><span class="cardin"><i></i></span><span class="pop">결제 완료</span></span></span><span class="dev"><img src="assets/promo/selfcheckout.webp" alt="바코드 스캐너가 달린 카드전용 셀프계산대" width="220" height="590"></span></span>
       </a>
       <a class="pm pm-app" href="#brandapp">
@@ -796,7 +798,7 @@ section.tracks{padding:44px 0 20px}
       <div class="model r-item"><h4>렌탈·임대형</h4><b>초기비용 부담 없이 월 렌탈료</b><p>예) 외식매장 키오스크 월 3만 원~ (대당, VAT 별도)</p></div>
       <div class="model r-item"><h4>구독형</h4><b>매장관리·통합 시스템 월정액</b><p>초기 구축 없이 즉시 사용</p></div>
     </div>
-    <!-- 렌탈 가격을 바꿀 때: 이 상자, 키오스크 타일, 렌탈·임대형 카드, franchise-food.html을 함께 고친다. 안드로이드 키오스크 렌탈은 외식매장 전용이다. 무인매장 할부 가격(월 6.9만 원~)은 첫 화면, 무인매장 아래 문구, franchise-unmanned.html에 있다 -->
+    <!-- 렌탈 가격을 바꿀 때: 이 상자, 키오스크 타일, 렌탈·임대형 카드, franchise-food.html을 함께 고친다. 안드로이드 키오스크 렌탈은 외식매장 전용이다. 첫 화면 무인매장 카드에는 두 가격이 모두 있다. 무인매장 할부 가격(월 6.9만 원~)은 첫 화면, 무인매장 아래 문구, franchise-unmanned.html에 있다 -->
     <div class="rental reveal" id="rental">
       <div class="rental-img"><img src="assets/kiosk-rental.webp" alt="비버 안드로이드 키오스크. 영수증 프린터, 바코드 스캐너, 카드 리더 일체형" width="331" height="740" loading="lazy"></div>
       <div>
