@@ -83,6 +83,7 @@ body:not(.srv) .srv-on, body.srv .srv-off { display: none !important; }
 .rp-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 8px; position: sticky; top: 58px; background: #fff; padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); }
 .rp-toc a { font-size: 13px; color: var(--ink2); text-decoration: none; background: var(--soft); padding: 4px 10px; border-radius: 99px; }
 .report section { padding-top: 14px; scroll-margin-top: 110px; }
+.report h3[id] { scroll-margin-top: 150px; }
 .report h2 { font-size: 21px; color: var(--navy); border-left: 4px solid var(--blue); padding-left: 10px; margin: 26px 0 12px; }
 .report h3 { font-size: 16px; color: var(--navy); margin: 22px 0 8px; }
 .kpis { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
