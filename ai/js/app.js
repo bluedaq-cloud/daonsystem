@@ -6,15 +6,16 @@
 
 import './migrate.js?v=20261214a';
 import { loadFiles } from './adapters.js?v=20261218a';
-import { analyze } from './analysis.js?v=20261226a';
-import { renderReport } from './report.js?v=20261226a';
+import { analyze } from './analysis.js?v=20261226b';
+import { renderReport } from './report.js?v=20261226b';
 import { DEFAULT_VACATIONS } from './calendar.js?v=20261210d';
-import { demoTables, DEMO_STORES } from './demo.js?v=20261226a';
+import { demoTables, DEMO_STORES } from './demo.js?v=20261226b';
+import { loadWeather, stationOf } from './region.js?v=20261226b';
 import { buildHandoff, buildHandoffMonthly, makeDraft, actionOptions, CHANNELS } from './marketing.js?v=20261218a';
-import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261226a';
+import { canMonthly, analyzeMonthly, renderMonthly } from './monthly.js?v=20261226b';
 import { mergeData, slimData, monthCoverage, dataWarnings, dataGuide, FORMATS } from './store.js?v=20261218a';
-import { calcMargin, calcRetail, marginLine, renderMargin, mountMargin } from './margin.js?v=20261226a';
-import { serverOn, registerStore, buildPayload, sendPayload, retryOutbox, lastSent, hasOutbox } from './server.js?v=20261211b';
+import { calcMargin, calcRetail, marginLine, renderMargin, mountMargin } from './margin.js?v=20261226b';
+import { serverOn, registerStore, buildPayload, sendPayload, retryOutbox, lastSent, hasOutbox } from './server.js?v=20261226b';
 
 if (serverOn()) document.body.classList.add('srv');
 
@@ -90,6 +91,14 @@ $('#id-check').addEventListener('click', showIdCheck);
 $('#su-id').addEventListener('input', () => { idOk = ''; const m = $('#id-msg'); m.textContent = ''; m.className = 'id-msg small'; });
 $('#su-id').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); showIdCheck(); } });
 
+// 적은 지역으로 어느 관측지점 날씨를 쓰게 되는지 바로 알려 준다 (소매 매장)
+const showStation = () => {
+  const v = $('#su-region').value.trim(), at = stationOf(v), retail = $('#signup-form [name=storeType]:checked').value === 'retail';
+  $('#region-msg').textContent = !v ? '' : !at ? '시·도와 시·군·구를 함께 적어 주세요. 예: 충남 천안시' : retail ? `지난 매출은 기상청 ${at.name} 관측지점 날씨와 함께 분석합니다.` : '';
+};
+$('#su-region').addEventListener('input', showStation);
+$('#signup-form').addEventListener('change', showStation);
+
 $('#signup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -102,8 +111,9 @@ $('#signup-form').addEventListener('submit', async (e) => {
   const pw = String(fd.get('pw') || ''), bad = pwProblem(pw, String(fd.get('pw2') || ''));
   if (bad) { toast(bad, true); return; }
   if (pw.toLowerCase() === id) { toast('비밀번호를 아이디와 다르게 정해 주세요.', true); return; }
-  // 연락처·주소는 받지 않는다. 매장명·업종·지역은 선택이며 이 브라우저에만 저장된다.
+  // 연락처·주소는 받지 않는다. 매장명·업종·지역은 필수이고 이 브라우저에 저장된다(서버에는 업종과 시·도만).
   const f = Object.fromEntries(['name', 'industry', 'region'].map((k) => [k, String(fd.get(k) || '').trim()]));
+  for (const [k, label] of [['name', '매장명을'], ['industry', '세부 업종을'], ['region', '지역을']]) if (!f[k]) { toast(`${label} 적어 주세요.`, true); e.target.elements[k].focus(); return; }
   const storeType = fd.get('storeType') === 'retail' ? 'retail' : 'food';
   // 서버 보관을 켠 경우: 자료 보관 동의(필수) → 서버가 시범 참여 코드를 확인하고 매장 번호를 준다
   let server = null;
@@ -118,7 +128,7 @@ $('#signup-form').addEventListener('submit', async (e) => {
   const u = { id, ...f, storeType, createdAt: new Date().toISOString(),
     settings: { vacations: DEFAULT_VACATIONS, useVacation: true, extraHolidays: [], removedHolidays: [] }, pw: await makePw(pw), ...(server ? { server, agreedAt: server.at } : {}) };
   saveUsers([...users(), u]);
-  e.target.reset(); idOk = ''; $('#id-msg').textContent = ''; $('#id-msg').className = 'id-msg small';
+  e.target.reset(); idOk = ''; $('#id-msg').textContent = ''; $('#id-msg').className = 'id-msg small'; $('#region-msg').textContent = '';
   $('#issued').innerHTML = `<b>${id}</b> 아이디로 가입했습니다(${TYPE_LABEL[u.storeType]}). 방금 정한 <b>내 비밀번호</b>로 로그인하세요.`;
   $('#issued').hidden = false;
   $('#login-form [name=id]').value = id;
@@ -417,9 +427,11 @@ $('#request').addEventListener('click', () => {
   const u = current();
   const btn = $('#request');
   btn.disabled = true; btn.textContent = '클과장이 리포트를 만드는 중…';
-  setTimeout(() => {
+  setTimeout(async () => {
     try {
-      const res = openReport(session.tables, { ...u, storeType: typeOf(u), vacationsSet: u.settings?.vacationsSet }, session.checks, session.fileInfo, u.settings);
+      // 소매 매장은 가입 때 적은 지역의 지난 날씨를 함께 본다 (못 읽으면 날씨 항목만 빠진다)
+      const weather = typeOf(u) === 'retail' ? await loadWeather(u.region) : null;
+      const res = openReport({ ...session.tables, weather }, { ...u, storeType: typeOf(u), vacationsSet: u.settings?.vacationsSet }, session.checks, session.fileInfo, u.settings);
       if (res) {
         // 서비스 1 완료 → 홍보 기회를 서비스 2로 넘긴다
         const first = !loadJSON(K.handoff(u.id));

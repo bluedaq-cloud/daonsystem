@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AI 매장비서 클과장 — 무료 시범</title>
-<link rel="stylesheet" href="assets/style.css?v=20261226a">
+<link rel="stylesheet" href="assets/style.css?v=20261226b">
 </head>
 <body>
 <header class="top">
@@ -95,16 +95,17 @@
         <button type="submit">정하고 들어가기</button>
       </form>
       <form id="signup-form" class="card">
-        <h2>시범 가입 <small>매장 구분만 고르면 됩니다</small></h2>
+        <h2>시범 가입 <small>모두 적어 주세요</small></h2>
         <fieldset class="seg"><legend>매장 구분</legend>
           <div class="choices">
             <label class="choice"><input type="radio" name="storeType" value="food" checked><span class="opt"><i aria-hidden="true">☕</i><b>외식 매장</b><small>카페·음식점·베이커리</small></span></label>
             <label class="choice"><input type="radio" name="storeType" value="retail"><span class="opt"><i aria-hidden="true">🛒</i><b>소매 매장</b><small>편의점·무인매장·반찬가게</small></span></label>
           </div>
         </fieldset>
-        <label>매장명 <small>(선택)</small> <input name="name" placeholder="예: 클과장 카페"></label>
-        <label>세부 업종 <small>(선택)</small> <input name="industry" placeholder="예: 카페, 한식, 무인 아이스크림"></label>
-        <label>지역 <small>(선택 · 홍보글 해시태그에 씀)</small> <input name="region" placeholder="예: 서울 성동구"></label>
+        <label>매장명 <small>(필수)</small> <input name="name" placeholder="예: 클과장 카페" required></label>
+        <label>세부 업종 <small>(필수)</small> <input name="industry" placeholder="예: 카페, 한식, 무인 아이스크림" required></label>
+        <label>지역 <small>(필수 · 시·도와 시·군·구. 홍보글 해시태그와 날씨 분석에 씀)</small> <input id="su-region" name="region" placeholder="예: 서울 성동구" required aria-describedby="region-msg"></label>
+        <p id="region-msg" class="id-msg small" aria-live="polite"></p>
         <label>시범 참여 코드 <small>(시범사업기간 임시코드 : daon)</small> <input name="code" type="text" autocomplete="off" required></label>
         <label for="su-id">내 아이디 <small>(8~20자 · 영문 소문자로 시작, 영문·숫자·. _ -)</small></label>
         <div class="id-row">
@@ -228,7 +229,7 @@
 
 <div id="toast" class="toast" hidden></div>
 <footer class="site-foot">AI 매장비서 클과장 · 무료 시범 서비스 · 다온시스템 · 숫자는 코드가, 문장은 클과장이, 결정은 점주가.<br>다온시스템 · 대표 정석 · 사업자등록번호 818-06-03415 · <a href="../privacy.html">개인정보처리방침</a></footer>
-<script type="module" src="js/app.js?v=20261226a"></script>
+<script type="module" src="js/app.js?v=20261226b"></script>
 <script>
 // 소개 페이지의 '바로 가입하기'(ai/#signup)로 들어오면 가입 칸으로 옮겨 첫 칸에 커서를 둔다
 window.addEventListener('load', function () {

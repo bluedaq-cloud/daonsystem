@@ -5,7 +5,7 @@
 // 소매 예시는 무인 아이스크림·과자 가게다. 여름(6~7월)이 겨울보다 약 1.5배 높고, POS 할인은 없다.
 
 import { makeCalendar, addDays, daysInMonth, dow, nextMonth } from './calendar.js?v=20261210d';
-import { normalMax, PRIOR, HEAVY } from './weather.js?v=20261226a';
+import { normalMax, PRIOR, HEAVY } from './weather.js?v=20261226b';
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -57,18 +57,15 @@ const ticket = (d) => 3700 + 350 * season(d);
 
 // 가상 날씨 — 평년 최고기온에 며칠씩 이어지는 더위·추위를 얹고, 열흘에 한 번쯤 많은 비를 넣는다. 매출과 같은 이유로 모두 만든 값이다.
 const NORMAL_MAX = [2, 5, 11, 18, 23, 27, 29, 30, 26, 20, 12, 4];
-// 앞으로 10일의 가상 예보: 평년보다 몇 도 높은지(낮은지)와 비(mm). 따뜻한 날·쌀쌀한 날·비 많은 날이 모두 보이게 정해 둔다.
-const AHEAD = [[1, 0], [3, 0], [6, 0], [5, 0], [1, 18], [-3, 2], [-6, 0], [-5, 0], [-1, 0], [2, 0]];
 function demoWeather(start, end, r) {
-  const past = [], ahead = [];
+  const past = [];
   let dev = 0;
   for (let d = start; d <= end; d = addDays(d, 1)) {
     dev = 0.65 * dev + 2.8 * gauss(r);
     const u = r(), rain = u < 0.11 ? 10 + Math.round(30 * r()) : u < 0.24 ? 1 + Math.round(7 * r()) : 0;
     past.push({ date: d, tmax: Math.round(10 * (normalMax(NORMAL_MAX, d) + dev)) / 10, rain });
   }
-  AHEAD.forEach(([dt, rain], k) => { const d = addDays(end, k + 1); ahead.push({ date: d, tmax: Math.round(normalMax(NORMAL_MAX, d) + dt), rain }); });
-  return { past, ahead, normal: NORMAL_MAX, virtual: true };
+  return { past, virtual: true };
 }
 
 export function demoTables(type = 'food', today = new Date().toISOString().slice(0, 10), seed = 7) {

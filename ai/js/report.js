@@ -38,24 +38,13 @@ function table(head, rows, opts = {}) {
   }</tbody></table></div>`;
 }
 
-// 날씨 한 줄: '☀️ 12℃', '🌧️ 9℃ 비 18mm'
-const wxIcon = (w) => (w.heavy ? '🌧️' : w.rain >= 1 ? '🌦️' : '☀️');
-const wxText = (w) => `최고 ${Math.round(w.tmax)}℃${w.rain ? `, 비 ${w.rain}mm` : ''}`;
-const wxWhy = (w) => {
-  const a = [];
-  if (w.heavy) a.push('많은 비');
-  if (Math.abs(Math.round(w.dt)) >= 1) a.push(`평소보다 ${Math.abs(Math.round(w.dt))}℃ ${w.dt > 0 ? '따뜻' : '쌀쌀'}`);
-  return a.join(', ') || '평소와 비슷한 날씨';
-};
-const wxLine = (d) => (d.wx ? `<span class="wx"><span aria-hidden="true">${wxIcon(d.wx)}</span> ${Math.round(d.wx.tmax)}℃${Math.abs(d.wx.effect) >= 0.03 ? ` <em class="${d.wx.effect > 0 ? 'up' : 'dn'}">${P0(d.wx.effect)}</em>` : ''}</span>` : '');
-
 // 날짜 칸 (앞으로 2주·4주 달력)
 const hName = (n) => String(n || '').replace(/^대체공휴일\((.+)\)$/, '$1 대체');
 function dayCell(d) {
   const cls = d.level === '바쁨' ? 'busy' : d.level === '한산' ? 'slow' : d.closed ? 'off' : '';
   const hn = d.hol ? `<span class="hn">${esc(hName(d.hol.name))}</span>` : '';
   if (d.closed) return `<div class="day ${cls}"><span class="dd">${dlabel(d.date)} <em>${WEEKDAYS[d.dow]}</em></span>${hn}<b>휴무</b><small>정기 휴무</small><i>휴무</i></div>`;
-  return `<div class="day ${cls}"><span class="dd">${dlabel(d.date)} <em>${WEEKDAYS[d.dow]}</em></span>${hn}${wxLine(d)}<b>${만(d.기준)}</b><small>${만(d.lo)}~${만(d.hi)}</small><i>${d.level}</i></div>`;
+  return `<div class="day ${cls}"><span class="dd">${dlabel(d.date)} <em>${WEEKDAYS[d.dow]}</em></span>${hn}<b>${만(d.기준)}</b><small>${만(d.lo)}~${만(d.hi)}</small><i>${d.level}</i></div>`;
 }
 
 // 막대그래프 (SVG). items: [{label, value, lo?, hi?, tone?}]
@@ -266,48 +255,24 @@ export function renderReport(r, ctx) {
       ${RT.nSlow ? `<p><b>진열 정리 후보 ${RT.nSlow}개</b> — 하루 0.1개 미만(열흘에 1개 미만) 팔렸습니다: ${RT.slow.slice(0, 6).map((i) => `${esc(i.name)}(${RT.nDays}일간 ${i.qty}개)`).join(', ')}${RT.nSlow > 6 ? ' 등' : ''}.${RT.unsold ? ` 한 개도 안 팔린 상품도 ${RT.unsold}개 있습니다.` : ''}</p>` : ''}`;
   }
 
-  // 날씨: 지난 매출에 준 영향(1부) · 앞으로 10일 예상(2부) · 점주 한 장 카드
-  let wxPastHtml = '', wxNextHtml = '', wxOwnerHtml = '', wxAct = null;
+  // 날씨: 지난 매출에 준 영향(1부)과, 예측을 읽을 때 참고할 한 문단(2부). 예측 숫자에는 넣지 않는다.
+  let wxPastHtml = '', wxNextHtml = '';
   const WX = r.weather;
   if (WX) {
-    const fcName = WX.virtual ? '가상 예보' : '기상청 예보';
-    const wd = F.daily4.days.filter((d) => d.wx && !d.closed);
-    const s1 = sum(wd, (d) => d.기준), s0 = sum(wd, (d) => d.base), diff = s1 / s0 - 1;
-    const names = (ds) => ds.map((d) => dlabelW(d.date)).join(', ');
-    const wet = wd.filter((d) => d.wx.heavy), warm = wd.filter((d) => !d.wx.heavy && d.wx.dt >= 3), cold = wd.filter((d) => !d.wx.heavy && d.wx.dt <= -3);
-    const effs = (ds) => P0(sum(ds, (d) => d.기준) / sum(ds, (d) => d.base) - 1);
-    const lines = [
-      warm.length ? `<b>평소보다 따뜻한 날</b> ${names(warm)}: 매출을 ${effs(warm).replace('+', '')} 높게 봅니다. 아이스크림·음료 재고를 먼저 확인하세요.` : '',
-      wet.length ? `<b>비가 많이 오는 날</b> ${names(wet)}: 매출을 ${effs(wet).replace('-', '')} 낮게 봅니다. 보충 방문은 다른 날로 잡는 편이 좋습니다.` : '',
-      cold.length ? `<b>평소보다 쌀쌀한 날</b> ${names(cold)}: 매출을 ${effs(cold).replace('-', '')} 낮게 봅니다. 매출이 낮아도 날씨 탓일 수 있습니다.` : '',
-    ].filter(Boolean);
-    const total = `${fcName}를 넣으면 앞으로 ${wd.length}일 매출은 약 <b>${만(s1)}원</b>입니다. 평소 날씨라면 ${만(s0)}원이므로 ${Math.abs(diff) < 0.01 ? '합계는 거의 같고, 날짜별로만 달라집니다' : `날씨 때문에 ${Math.abs(diff * 100).toFixed(0)}% ${diff > 0 ? '많습니다' : '적습니다'}`}.`;
-
+    const eff = (v) => `약 ${Math.abs(Math.round(v * 100))}%`;
+    const temp = WX.clearT ? `<b>평소보다 5℃ 따뜻한 날은 매출이 ${eff(WX.per5)} ${WX.per5 > 0 ? '높고, 5℃ 쌀쌀한 날은 그만큼 낮은' : '낮고, 5℃ 쌀쌀한 날은 그만큼 높은'} 편</b>입니다.` : '';
+    const rain = WX.clearH ? `<b>비가 10mm 이상 온 날은 ${eff(WX.heavy)} ${WX.heavy > 0 ? '높은' : '낮은'} 편</b>입니다.` : '';
+    const found = [temp, rain].filter(Boolean).join(' ');
+    const unclear = [WX.clearT ? '' : '기온', WX.clearH ? '' : '많은 비'].filter(Boolean);
+    const src = WX.virtual ? '가상 매장이라 날씨와 매출 모두 만든 값입니다. 영향의 크기는 무인 아이스크림 매장 한 곳의 2년 자료로 시험한 결과를 따랐습니다.'
+      : `날씨 자료: 기상청 ${esc(WX.station)} 관측지점의 일별 관측값(${WX.to.slice(0, 4)}년 ${dlabel(WX.to).replace('/', '월 ')}일까지).${WX.ice ? ' 자료가 짧을 때는 무인 아이스크림 매장 한 곳의 2년 시험 결과를 출발값으로 함께 씁니다.' : ''}`;
     wxPastHtml = `<h3 id="s-wx">날씨와 매출</h3>
-      <p>지난 ${WX.n}일의 매출을 그날 날씨와 맞춰 봤습니다. 같은 요일·비슷한 시기의 평소 매출과 비교한 평균입니다. 많은 비가 온 날은 ${WX.nHeavy}일입니다.</p>
+      <p>지난 ${WX.n}일(${WX.from.slice(0, 4) === WX.last.slice(0, 4) ? `${dlabel(WX.from)}~${dlabel(WX.last)}` : `${WX.from.slice(0, 4)}년 ${dlabel(WX.from)}~${WX.last.slice(0, 4)}년 ${dlabel(WX.last)}`})의 매출을 그날 날씨와 맞춰 봤습니다. 같은 요일·비슷한 시기의 평소 매출과 비교한 평균입니다. 비가 10mm 이상 온 날은 ${WX.nHeavy}일입니다.</p>
       ${table(['그날 날씨', '날 수', '평소 매출과의 차이'], WX.groups.map((g) => [g.label, `${g.n}일`, `<b>${P0(g.change)}</b>`]))}
-      <p>기온과 비의 몫을 따로 떼어 계산하면, <b>평소보다 5℃ 따뜻한 날은 약 ${Math.abs(Math.round(WX.per5 * 100))}% ${WX.per5 > 0 ? '높고' : '낮고'}</b>, <b>비가 10mm 이상 온 날은 약 ${Math.abs(Math.round(WX.heavy * 100))}% ${WX.heavy > 0 ? '높습니다' : '낮습니다'}</b>. 10mm보다 약한 비는 차이가 뚜렷하지 않아 넣지 않았습니다.</p>
-      <p class="note">${WX.virtual ? '가상 매장이라 날씨와 매출 모두 만든 값입니다. 영향의 크기는 무인 아이스크림 매장 한 곳의 2년(723일) 실제 자료로 시험한 결과를 따랐습니다.' : '자료가 짧을 때는 무인 아이스크림 매장 한 곳의 2년(723일) 시험 결과를 출발값으로 함께 씁니다.'} 눈은 아직 분석하지 않습니다.</p>`;
-
-    // 날씨가 바뀌면: 예보 기간의 평균적인 월~목과 토·일 하루
-    const kind = [['월~목', wd.filter((d) => !d.rest && d.dow >= 1 && d.dow <= 4)], ['토·일', wd.filter((d) => d.dow === 0 || d.dow === 6)]].filter(([, ds]) => ds.length);
-    const dry = Math.exp(-WX.bH * WX.usualRain);
-    const cases = [['평소 기온, 비 없음', dry], ['5℃ 따뜻, 비 없음', dry * (1 + WX.per5)], ['5℃ 쌀쌀, 비 없음', dry / (1 + WX.per5)], ['평소 기온, 비 10mm 이상', dry * (1 + WX.heavy)]];
-    wxNextHtml = `<h3 id="s-wx10">앞으로의 날씨에 따른 예상 매출 <small>${dlabel(wd[0].date)}~${dlabel(wd.at(-1).date)}</small></h3>
-      <p>${total}</p>
-      ${lines.length ? `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
-      ${table(['날짜', fcName, '평소 날씨라면', '날씨를 넣으면', '날씨 영향', '이유'], wd.map((d) => [dlabelW(d.date), `${wxIcon(d.wx)} ${wxText(d.wx)}`, `${만(d.base)}원`, `<b>${만(d.기준)}원</b>`, P0(d.wx.effect), wxWhy(d.wx)]))}
-      <h4>날씨가 바뀌면 하루 매출은 이렇게 달라집니다</h4>
-      ${table(['날씨', ...kind.map(([k]) => `${k} 하루`)], cases.map(([label, x]) => [label, ...kind.map(([, ds]) => `약 ${만(sum(ds, (d) => d.base) / ds.length * x)}원`)]))}
-      <p class="note">날씨 예보는 10일 정도까지만 나오므로 그 뒤 날짜와 3개월 예측에는 넣지 않습니다. 무인 아이스크림 매장 한 곳으로 1년간 시험했을 때 10일 합계의 평균 오차는 날씨 없이 8.4%, 실제 관측된 날씨를 넣고 7.1%였습니다. 예보는 빗나갈 수 있어 실제 오차는 이보다 조금 큽니다.</p>`;
-
-    wxOwnerHtml = `<div class="o-card">
-      <h3>앞으로 날씨와 매출 <small>${fcName} · ${dlabel(wd[0].date)}~${dlabel(wd.at(-1).date)}</small></h3>
-      <p>${total}</p>
-      ${lines.length ? `<ul class="todo">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
-      <p class="note"><a href="#s-wx10">날짜별로 자세히 보기 →</a></p>
-    </div>`;
-    if (wet.length || warm.length) wxAct = `<b>날씨에 맞춰 보충하기.</b> ${[warm.length ? `${dlabelW(warm[0].date)}${warm.length > 1 ? '부터 따뜻한 날이 있으니 그' : '이 따뜻하니 그'} 전에 아이스크림·음료를 채우십시오` : '', wet.length ? `${names(wet)}에는 비가 많이 오니 보충 방문을 피하십시오` : ''].filter(Boolean).join('. ')}.`;
+      <p>${found ? `기온과 비의 몫을 따로 떼어 계산하면, ${found}` : ''}${unclear.length ? ` ${unclear.join('과 ')}의 영향은 이 자료에서 아직 뚜렷하지 않습니다.` : ''} 10mm보다 약한 비와 눈은 따로 계산하지 않았습니다.</p>
+      <p class="note">${src}</p>`;
+    if (found) wxNextHtml = `<h3 id="s-wxn">날씨에 따라 달라질 수 있습니다</h3>
+      <p>위 예측에는 앞으로의 날씨를 넣지 않았습니다. 지난 매출로 보면 ${found} 이런 날씨가 예보되면 예상보다 많거나 적을 수 있다고 보십시오. <a href="#s-wx">지난 날씨와 매출 보기 →</a></p>`;
   }
 
   // 평소와 크게 달랐던 날
@@ -439,7 +404,6 @@ export function renderReport(r, ctx) {
   if (retail && RT) {
     const top = RT.restock.slice(0, 3);
     acts.push(`<b>보충 기준 정하기.</b> 다음 7일 예상 판매량: ${top.map((i) => `${esc(i.name)} ${i.next7.toLocaleString()}개`).join(', ')}. 현재 재고와 비교해 모자란 것부터 채우십시오(재고 자료가 없어 품절 여부는 확인하지 못했습니다).`);
-    if (wxAct) acts.push(wxAct);
     if (niAct) acts.push(niAct);
     if (discAct) acts.push(discAct);
     if (lowOdd.length) acts.push(`<b>${lowOdd.map((u) => dlabel(u.date)).join(', ')} 매출 확인.</b> 예상의 ${lowOdd.map((u) => `${u.ratio.toFixed(1)}배`).join(', ')}였습니다. 결제기·키오스크 오류, 결품, 냉장고 고장이 있었는지 확인하십시오.`);
@@ -485,7 +449,6 @@ export function renderReport(r, ctx) {
   const nM = M.length;
   const limits = [
     `학습 자료가 ${mlabel(M[0].month)}~${mlabel(M[nM - 1].month)} ${nM}개월뿐이라, 다른 계절의 특성(폭염·장마 등)은 반영되지 않았습니다. ${MMo?.names.includes(TEMP_VAR) ? '월 총액에는 평년 기온을 넣었지만, 그해 실제 날씨(폭염·한파·장마)는 반영하지 않습니다.' : '날씨·기온 변수를 추가하면 정확도를 높일 수 있습니다.'}`,
-    WX ? `날씨는 앞으로 ${Object.keys(WX.ahead).length}일 날짜별 예측에만 넣었습니다. 예보가 빗나가면 예측도 달라집니다.` : '',
     TB ? `${mlabel(TB.month)} 검증에서 2단계 예측이 월 합계를 ${Math.abs(TB.two.sumErr * 100).toFixed(1)}% ${TB.two.sumErr > 0 ? '높게' : '낮게'} 잡았습니다${TB.two.sumErr > 0.03 ? ' — 실제 실적은 기준과 보수 사이에 놓일 가능성이 있습니다' : ''}.` : '',
     '프로모션, 가격 변경, 신메뉴, 주변 행사는 모델에 없습니다. 실행 제안을 적용하면 예측과 달라지는 것이 정상입니다.',
     '매월 실적을 더해 다시 리포트를 요청하면(롤링 예측) 오차가 줄어듭니다.',
@@ -496,6 +459,7 @@ export function renderReport(r, ctx) {
   for (const c of checks.filter((c) => !c.ok)) unchecked.push(`${esc(c.file)}: ${esc(c.msg)}`);
   for (const f of fileInfo.filter((f) => f.note)) unchecked.push(`${esc(f.name)}: ${esc(f.note)}`);
   if (!r.meta.hasProducts) unchecked.push('상품 판매량 파일이 없어 구역·카테고리·상품 분석과 상품별 예측을 비웠습니다.');
+  if (retail && !WX) unchecked.push('매장 지역이나 그 기간의 날씨 자료를 찾지 못해 날씨와 매출 비교를 비웠습니다. 날씨 자료는 2025년 1월부터 있습니다.');
   if (!r.meta.hasHourly) unchecked.push('시간대 파일이 없어 시간대 변화를 비웠습니다.');
   const yrs = [...new Set([r.meta.first.slice(0, 4), fm.at(-1).month.slice(0, 4)])].map(Number);
   const noHol = [];
@@ -542,7 +506,6 @@ export function renderReport(r, ctx) {
       <p class="note">1주차 ${만(D.weeks[0].기준)}원 · 2주차 ${만(D.weeks[1].기준)}원.${busy2.length ? ` <b>바쁜 날 ${busy2.length}일</b>(${busy2.map((d) => dlabel(d.date)).join(', ')})은 ${retail ? '전날까지 보충을 앞당기세요' : '인력·재고를 주말 수준으로'}.` : ''}${slow2.length ? ` 한산한 날 ${slow2.length}일은 ${retail ? '진열 정리·청소' : '홍보·정비'}에 쓰기 좋습니다.` : ''}${weakNote}${biasNote} <a href="#s-d4">4주 전체 보기 →</a></p>
       <p class="note small">근거: 자료 ${M.length}개월(${r.meta.nDays}일)${D.bt ? ` · ${mlabel(D.bt.month)} 검증에서 하루 평균 ${Math.round(D.bt.mape * 100)}% 차이` : ''}. 범위는 하루 매출이 대략 10번 중 8번 들어오는 폭입니다.</p>
     </div>
-    ${wxOwnerHtml}
     ${retail && RT ? `<div class="o-card">
       <h3>보충 우선 상품 <small>다음 7일 예상 판매량</small></h3>
       ${table(['상품', '하루 평균', '7일 예상(개)'], RT.restock.slice(0, 8).map((i) => [esc(i.name), i.perDay >= 10 ? Math.round(i.perDay).toLocaleString() : i.perDay.toFixed(1), i.next7.toLocaleString()]))}
@@ -573,7 +536,7 @@ export function renderReport(r, ctx) {
     <div class="rp-meta">${gen} 작성 · ${esc(store.id || '')} · ${retail ? '소매 매장' : '외식 매장'}${store.industry ? `(${esc(store.industry)})` : ''} · ${fileInfo.length ? `파일 ${fileInfo.length}개` : '가상 자료'}${checks.length ? ` · 검산 ${checks.filter((c) => c.ok).length}/${checks.length} 일치` : ''}</div>
   </header>
 
-  <nav class="rp-toc">${[['s-owner', '점주 한 장'], ['s0', '핵심 요약'], ['s1', '1부 지난 매출'], ...(retail && RT ? [['s-restock', '보충 기준']] : []), ['s2', '2부 예측'], ['s-d4', '4주 날짜별'], ...(WX ? [['s-wx10', '날씨별 예상']] : []), ['s3', '실행 제안'], ['s4', '한계'], ['s5', '확인하지 못한 것'], ['s6', '부록']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+  <nav class="rp-toc">${[['s-owner', '점주 한 장'], ['s0', '핵심 요약'], ['s1', '1부 지난 매출'], ...(WX ? [['s-wx', '날씨와 매출']] : []), ...(retail && RT ? [['s-restock', '보충 기준']] : []), ['s2', '2부 예측'], ['s-d4', '4주 날짜별'],  ['s3', '실행 제안'], ['s4', '한계'], ['s5', '확인하지 못한 것'], ['s6', '부록']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
   ${ownerHtml}
 
   <section id="s0" class="rp-summary">
@@ -630,7 +593,7 @@ export function renderReport(r, ctx) {
     ${factorHtml}
 
     <h3 id="s-d4">앞으로 4주 날짜별 예측 <small>${dlabel(D.from)}~${dlabel(D.to)}</small></h3>
-    <p>2단계 예측입니다. 그 달 예상 총액을 ${TL.pattern ? mlabel(TL.pattern) : '최근 4주'} 요일별 비율로 나눴습니다${WX ? `. 앞의 ${Object.keys(WX.ahead).length}일은 날씨 영향까지 넣었습니다` : ''}${D.bt ? `(${mlabel(D.bt.month)} 검증에서 하루 평균 ${(D.bt.mape * 100).toFixed(0)}% 차이)` : ''}. 근무표·발주에 쓰세요. 칸 아래 작은 숫자는 하루 매출이 대략 10번 중 8번 들어오는 범위입니다.</p>
+    <p>2단계 예측입니다. 그 달 예상 총액을 ${TL.pattern ? mlabel(TL.pattern) : '최근 4주'} 요일별 비율로 나눴습니다${D.bt ? `(${mlabel(D.bt.month)} 검증에서 하루 평균 ${(D.bt.mape * 100).toFixed(0)}% 차이)` : ''}. 근무표·발주에 쓰세요. 칸 아래 작은 숫자는 하루 매출이 대략 10번 중 8번 들어오는 범위입니다.</p>
     <div class="days d28">${D.days.map(dayCell).join('')}</div>
     ${table(['주', '기간', '예상 합계(만 원)', '범위(대략)', '바쁜 날'], D.weeks.map((w, i) => [`${i + 1}주차`, `${dlabel(w.from)}~${dlabel(w.to)}`, 만(w.기준), `${만(w.lo)}~${만(w.hi)}`, `${w.busy}일`]))}
 

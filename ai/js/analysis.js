@@ -4,7 +4,7 @@
 import { makeCalendar, toDate, dow, addDays, daysInMonth, nextMonth, WEEKDAYS } from './calendar.js?v=20261210d';
 import { ols, mape, pearson } from './stats.js?v=20261210d';
 import { useTemp, normalTemp, TEMP_VAR } from './season.js?v=20261218a';
-import { analyzeWeather } from './weather.js?v=20261226a';
+import { analyzeWeather } from './weather.js?v=20261226b';
 
 const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
 const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
@@ -481,15 +481,12 @@ export function analyze(tables, settings = {}) {
   const sig = Math.sqrt(dm.sse / dm.df), Z80 = 1.2816;
   const lvlCache = {};
   const factor = (m) => (lvlCache[m] ??= lvl(m) / calSum(tmLast, m));
-  // 날씨 자료가 있으면 예보가 닿는 10일만 날씨 몫을 곱한다 (그 뒤 날짜와 월 총액은 그대로)
-  const weather = analyzeWeather(tables.weather, days, { normalInModel: !!MM?.names.includes(TEMP_VAR), patternMonth: fullMonths.length ? lastM.month : null });
   const ahead = [];
   for (let i = 1; i <= 28; i++) {
     const date = addDays(last, i);
     const d = { date, dow: dow(date), pub: cal.isPublicHoliday(date), weekend: cal.isWeekend(date), rest: cal.isRestDay(date), vac: cal.isVacation(date), hol: cal.holiday(date), closed: isClosed(date) };
-    const base = wOf(tmLast, date) * factor(date.slice(0, 7)), wx = weather?.ahead[date] || null;
-    const v = base * (1 + (wx?.effect || 0));
-    ahead.push({ ...d, wx, base, 기준: v, lo: v * Math.exp(-Z80 * allocSig), hi: v * Math.exp(Z80 * allocSig) });
+    const v = wOf(tmLast, date) * factor(date.slice(0, 7));
+    ahead.push({ ...d, 기준: v, lo: v * Math.exp(-Z80 * allocSig), hi: v * Math.exp(Z80 * allocSig) });
   }
   // 바쁨·한산: 4주 가운데 값(보통 평일 수준)보다 1.3배 이상이면 바쁨, 0.9배 이하면 한산
   // 휴무일은 빼고 가운데 값을 잡는다
@@ -508,6 +505,9 @@ export function analyze(tables, settings = {}) {
     .filter((x) => Math.abs(x.e) > 2 * sig)
     .map((x) => ({ ...x, ratio: x.sales / x.expected, hol: cal.holiday(x.date)?.name || null }))
     .sort((a, b) => Math.abs(b.e) - Math.abs(a.e)).slice(0, 6).sort((a, b) => a.date.localeCompare(b.date));
+
+  // ── 날씨가 지난 매출에 준 영향 (예측에는 넣지 않는다) ───────
+  const weather = analyzeWeather(tables.weather, days, { ice: tempOn });
 
   // ── 소매: 상품 회전·보충 기준 ─────────────────────────────
   // 재고 자료가 없으므로 '얼마나 팔릴지'까지만 계산한다. 품절 위험은 점주가 현재 재고와 비교한다.
